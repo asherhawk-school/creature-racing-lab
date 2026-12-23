@@ -28,9 +28,25 @@ async function run<T>(store: StoreName, mode: IDBTransactionMode, work: (s: IDBO
   });
 }
 
+/** Used when the browser refuses to save, as some do in private windows. It lasts until the page closes. */
+const memory = new Map(STORES.map((store) => [store, new Map<string, unknown>()]));
+
+/** Whether creatures are still there after the page closes. */
+export const canSave = (): Promise<boolean> => open().then(() => true, () => false);
+
 export const db = {
-  get: <T>(store: StoreName, key: string) => run<T | undefined>(store, 'readonly', (s) => s.get(key)),
-  all: <T>(store: StoreName) => run<T[]>(store, 'readonly', (s) => s.getAll()),
-  put: (store: StoreName, key: string, value: unknown) => run(store, 'readwrite', (s) => s.put(value, key)),
-  remove: (store: StoreName, key: string) => run(store, 'readwrite', (s) => s.delete(key)),
+  get: async <T>(store: StoreName, key: string) => (await canSave())
+    ? run<T | undefined>(store, 'readonly', (s) => s.get(key))
+    : structuredClone(memory.get(store)!.get(key)) as T | undefined,
+  all: async <T>(store: StoreName) => (await canSave())
+    ? run<T[]>(store, 'readonly', (s) => s.getAll())
+    : structuredClone([...memory.get(store)!.values()]) as T[],
+  put: async (store: StoreName, key: string, value: unknown) => {
+    if (await canSave()) await run(store, 'readwrite', (s) => s.put(value, key));
+    else memory.get(store)!.set(key, structuredClone(value));
+  },
+  remove: async (store: StoreName, key: string) => {
+    if (await canSave()) await run(store, 'readwrite', (s) => s.delete(key));
+    else memory.get(store)!.delete(key);
+  },
 };

@@ -6,6 +6,8 @@ Design a creature from limbs, joints and muscles. It teaches itself to move thro
 
 Everything runs in your browser. There is no server, and your creatures are saved on your own computer.
 
+**Play without the website:** use the download link at the bottom of the game's first page. The whole game is one file, so you can double-click it, even with no internet. The website also keeps working offline after your first visit. The file and the website save separately. To move a creature, press **Share** on one and **Add from a code** on the other.
+
 ## What you can do
 
 - **Build** a body by dragging parts together, or start from one of six: a dog, biped, worm, frog, crab, and Gerald, who is a terrible design on purpose.
@@ -25,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5190. `npm run test:quick` runs the main tests in under a minute, and `npm test` runs all of them.
+Then open http://localhost:5190. `npm run test:quick` runs the main tests in under a minute, and `npm test` runs all of them. `npm run build` puts the finished game in `dist/index.html`.
 
 It is written in TypeScript with [Rapier](https://rapier.rs/) for physics, [PixiJS](https://pixijs.com/) for graphics, and Vite. The learning code is written by hand. Physics and learning never touch the graphics, so they also run by themselves in Node.
 

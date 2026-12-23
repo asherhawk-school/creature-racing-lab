@@ -263,3 +263,4 @@ th:first-child, td:first-child { text-align: left; }
   .home { padding: 16px; }
   .bracket { grid-template-columns: minmax(0, 1fr); }
 }
+.home-foot:not(:empty) { margin-top: 28px; }

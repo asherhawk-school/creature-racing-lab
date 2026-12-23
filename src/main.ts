@@ -50,3 +50,8 @@ async function route(): Promise<void> {
 
 window.addEventListener('hashchange', () => void route());
 await route();
+
+// The website keeps a copy of itself, so it also opens without internet. A file needs no copy.
+if (import.meta.env.PROD && location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* It still works online. */ });
+}

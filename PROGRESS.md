@@ -91,6 +91,8 @@ Codes are 693 to 1,245 characters for the six starters.
 - **Muscle power budget:** the sum of all muscle strengths. Every muscle has the same top speed, so this is also the total power.
 - **Training ground adapts both ways.** It starts easy, gets harder while most of a generation copes, and gets easier when they do not. Before this, the frog got stuck on hurdles that were too high to learn from.
 - **Rivals are picked by real races**, not by their training score, on both the practice and the normal course. A brain that is quick for 10 seconds can still fall over at 50 m.
+- **The finished game is one file.** `scripts/oneFile.ts` packs the scripts, styles and training workers into `dist/index.html`, so it opens with a double click. Tried straight from a folder with no internet in Chrome (every page, and reopening it) and in Safari's engine (training, saving and a race). Both gave the same race times. Firefox was not tried.
+- **The website keeps a copy of itself** (`public/sw.js`), so it opens offline after one visit. Online it always loads the newest version.
 - **Physics version:** raise `CONFIG.physics.version` whenever a change alters how creatures move. Codes carry it, and the game warns about codes from another version.
 
 ## Known bugs and limits

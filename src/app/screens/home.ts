@@ -6,6 +6,7 @@ import { thumbnail } from '../../ui/drawCreature.ts';
 import { lab } from '../lab.ts';
 import type { Pet } from '../lab.ts';
 import { go } from '../screen.ts';
+import { canSave } from '../store.ts';
 import type { Screen } from '../screen.ts';
 import { addFromCode, shareCreature } from '../sharing.ts';
 import { tutorial } from '../tutorial.ts';
@@ -13,6 +14,7 @@ import { tutorial } from '../tutorial.ts';
 export class HomeScreen implements Screen {
   readonly #cards = h('div', { class: 'cards' });
   readonly #welcome = h('div', { class: 'welcome' });
+  readonly #footer = h('p', { class: 'hint home-foot' });
   readonly element = h('div', { class: 'screen home' },
     this.#welcome,
     h('div', { class: 'home-head' },
@@ -20,10 +22,12 @@ export class HomeScreen implements Screen {
       h('div', { class: 'row' },
         button('Add from a code', () => addFromCode((pet) => this.#point(pet))),
         button('Build a new creature', () => go('build'), { class: 'primary' }))),
-    this.#cards);
+    this.#cards,
+    this.#footer);
 
   constructor() {
     lab.addEventListener('change', () => this.#draw());
+    void this.#explain();
   }
 
   show(): void {
@@ -39,6 +43,16 @@ export class HomeScreen implements Screen {
       h('div', { class: 'row' }, button('Show me how', () => tutorial.start(), { class: 'primary' }), button('No thanks', () => { tutorial.dismiss(); this.#draw(); }, { class: 'quiet' })),
     ] : []));
     this.#welcome.hidden = !tutorial.offered;
+  }
+
+  async #explain(): Promise<void> {
+    if (!await canSave()) {
+      this.#footer.textContent = 'This browser does not let the game save. Your creatures will be gone when you close this page, so share their codes to keep them.';
+    } else if (import.meta.env.PROD && location.protocol.startsWith('http')) {
+      this.#footer.append('Want to play without the website? ',
+        h('a', { href: './index.html', download: 'creature-racing-lab.html' }, 'Download the game'),
+        ' as one file (8 MB) and double-click it. It keeps its own creatures, so bring yours along with their codes.');
+    }
   }
 
   /** Brings a new card into view. */

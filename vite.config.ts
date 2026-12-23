@@ -1,10 +1,12 @@
 import { defineConfig } from 'vitest/config';
+import { oneFile } from './scripts/oneFile.ts';
 
 export default defineConfig({
   // Relative paths, so the built game works from any folder.
   base: './',
   server: { port: 5190 },
-  build: { target: 'es2023', chunkSizeWarningLimit: 4000 },
+  plugins: [oneFile()],
+  build: { target: 'es2023', chunkSizeWarningLimit: 9000, modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
   test: {
     maxWorkers: 4,
     projects: [

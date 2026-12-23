@@ -13,14 +13,12 @@ export function shareCreature(pet: Pet): void {
   const said = h('p', { class: 'hint', attrs: { role: 'status' } },
     `${code.length.toLocaleString('en')} characters. It holds the body, the ${pet.genes ? 'trained brain' : 'name'} and the looks.`);
   const copy = button('Copy the code', async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      said.textContent = 'Copied. Paste it in a message to a friend.';
-    } catch {
-      // Some browsers refuse. The player can still copy by hand.
-      field.select();
-      said.textContent = 'Your browser did not allow copying. The code is selected, so press Cmd+C or Ctrl+C.';
-    }
+    // The old way goes first: the new one can wait forever on a page opened from a folder.
+    field.select();
+    const copied = document.execCommand('copy')
+      || await navigator.clipboard?.writeText(code).then(() => true, () => false);
+    said.textContent = copied ? 'Copied. Paste it in a message to a friend.'
+      : 'Your browser did not allow copying. The code is selected, so press Cmd+C or Ctrl+C.';
   }, { class: 'primary' });
   openDialog(`Share ${pet.creature.name}`, field, said, h('div', { class: 'row' }, copy));
 }

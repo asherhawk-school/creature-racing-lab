@@ -9,6 +9,11 @@ import type { Report } from '../ui/courseChart.ts';
 import { db } from './store.ts';
 
 /** One of the player's creatures: a body, and a brain once it has trained. */
+/** Browsers only offer randomUUID on pages they call secure, and a file is not always one. */
+function newId(): string {
+  return crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export interface Pet {
   id: string;
   creature: Creature;
@@ -48,7 +53,7 @@ class Lab extends EventTarget {
 
   async add(creature: Creature, genes: Genes | null = null, created = Date.now()): Promise<Pet> {
     const pet: Pet = {
-      id: crypto.randomUUID(), creature: structuredClone(creature), genes, generations: 0, trainedOn: null, created,
+      id: newId(), creature: structuredClone(creature), genes, generations: 0, trainedOn: null, created,
     };
     this.pets.push(pet);
     await this.save(pet);
