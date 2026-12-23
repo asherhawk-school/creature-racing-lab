@@ -32,8 +32,8 @@ All eight stages are built. Numbers were measured on an Apple M1 with 8 cores th
 ### Stage 5: Courses
 | "Done when" | Result | Check |
 |---|---|---|
-| One starter can finish every course | @FINISH | `scripts/pickRivals.ts` |
-| The best creature differs on at least three | @BEST | same |
+| One starter can finish every course | **Not met yet.** The crab finishes flat (42.9 s), stairs (58.1 s), ice (23.5 s) and hurdles (66.3 s), but stops at 58 of 60 m on the hills | `scripts/pickRivals.ts` |
+| The best creature differs on at least three | Met for now: dog on flat, frog on hills, crab on stairs, ice and hurdles. The hills win is fragile: 1 of 11 frog brains finishes | same |
 
 ### Stage 6: Racing
 | "Done when" | Result | Check |
@@ -90,3 +90,9 @@ Codes are 693 to 1,245 characters for the six starters.
 ## Known bugs and limits
 - A limb that slams into its stop can pass it by about 7 degrees for an instant.
 - The recorded results in `tests/__snapshots__/` change whenever the physics or a starter changes. Check that the change was meant, raise the physics version, retrain the rivals, then run `npx vitest run --project quick -u`.
+
+## Where to pick up
+1. The crab and dog are training on the steeper hills (`runs/logs/Crab-hills-4.log`, `Dog-hills-4.log`), to 100 generations. Brains are saved every 10. The frog was stopped at 30 on purpose, because it had more hill practice before.
+2. Then run `node scripts/pickRivals.ts 4 8 --write`. The crab has to finish the hills, but slower than the frog (30.1 s), for both stage 5 goals to hold.
+3. `tests/rivals.test.ts` is not committed yet. Its test "at least one starter finishes every course" fails until step 2 works out.
+4. Last full runs: quick 116 of 117 (that same test), endurance 9 of 9. The speed tests have not been rerun since the hills changed, because the computer was too busy for fair numbers.

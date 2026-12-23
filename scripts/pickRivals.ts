@@ -55,6 +55,7 @@ const honest = async (name: string, genes: string, course: CourseId): Promise<bo
       (await pool.run(creature, jobs.map((job) => ({ ...job, stepsPerSecond })))).reduce((sum, r) => sum + r.distance, 0) / jobs.length;
     const [normal, half] = await Promise.all([total(CONFIG.physics.stepsPerSecond), total(CONFIG.physics.stepsPerSecond * 2)]);
     checked[key] = normal < CONFIG.learning.halfStepFrom || half >= normal * CONFIG.learning.halfStepShare;
+    remember();
   }
   return checked[key]!;
 };
@@ -95,17 +96,26 @@ await Promise.all(CREATURES.flatMap(({ name }) => COURSE_IDS.map(async (course) 
     const [result, practice] = await Promise.all([race(name, genes, course, 'race'), race(name, genes, course, 'practice')]);
     return { genes, result, practice, speed: (courseSpeed(course, 'race', result) + courseSpeed(course, 'practice', practice)) / 2 };
   }));
-  const fair = await Promise.all(tried.map((t) => honest(name, t.genes, course)));
-  const caught = fair.filter((ok) => !ok).length;
-  if (caught < tried.length) tried.splice(0, tried.length, ...tried.filter((_, i) => fair[i]));
   tried.sort(byStrength);
   remember();
-  const six = ladder(tried);
+  // Every brain that goes into the game is checked. One that cheats is replaced, and its replacement is checked too.
+  let caught = 0;
+  let six = ladder(tried);
+  for (;;) {
+    const fair = await Promise.all(six.map((t) => honest(name, t.genes, course)));
+    const cheats = six.filter((_, i) => !fair[i]);
+    if (cheats.length === 0) break;
+    const left = tried.filter((t) => !cheats.includes(t));
+    caught += tried.length - left.length;
+    if (left.length === 0) { console.log(`${name} ${course}: every brain cheats, so the last ones stay`); break; }
+    tried.splice(0, tried.length, ...left);
+    six = ladder(tried);
+  }
   (trained[name] ??= {})[course] = six.map((t) => t.genes);
   const best = tried.at(-1)!;
   const hard = await race(name, best.genes, course, 'hard');
   const show = (r: RaceResult) => (r.time !== null ? `${r.time.toFixed(1)} s` : `${r.distance.toFixed(0)} m`);
-  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(best.practice)}  hard ${show(hard)}  fastest normal ${Math.max(...tried.map((t) => courseSpeed(course, 'race', t.result))).toFixed(2)}  cheats ${caught}${caught === fair.length ? ' (ALL)' : ''}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
+  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(best.practice)}  hard ${show(hard)}  fastest normal ${Math.max(...tried.map((t) => courseSpeed(course, 'race', t.result))).toFixed(2)}  cheats ${caught}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
 })));
 pool.stop();
 remember();
