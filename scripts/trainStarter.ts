@@ -1,6 +1,6 @@
 /**
  * Trains one starter on every course and keeps every champion it finds.
- * node scripts/trainStarter.ts <creature> <workers> <generations> [seed] [courses]
+ * node scripts/trainStarter.ts <creature> <workers> <generations> [seed] [courses] [start from the run with this seed]
  * Generations is one number, or two such as 100,70: first flat, then the others.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { CREATURES } from '../src/creatures/index.ts';
 import { runGeneration, startTraining } from '../src/learn/trainer.ts';
 import { nodePool } from './nodePool.ts';
 
-const [name = 'Dog', workers = '2', generations = '120', seed = '1', only] = process.argv.slice(2);
+const [name = 'Dog', workers = '2', generations = '120', seed = '1', only, startSeed] = process.argv.slice(2);
 const [onFlat = 120, onOthers = onFlat] = generations.split(',').map(Number);
 const creature = CREATURES.find((c) => c.name === name)!;
 const pool = nodePool(Number(workers));
@@ -23,7 +23,7 @@ interface Saved { generation: number; distance: number; genes: string }
 
 /** The best brain that any earlier run found for a course. */
 function bestFor(course: CourseId): Genes | undefined {
-  const all = readdirSync(folder).filter((f) => f.startsWith(`${name}-${course}-`))
+  const all = readdirSync(folder).filter((f) => f.startsWith(`${name}-${course}-`) && (!startSeed || course === 'flat' || f.endsWith(`-${startSeed}.json`)))
     .flatMap((f) => JSON.parse(readFileSync(new URL(f, folder), 'utf8')) as Saved[]);
   const best = all.sort((a, b) => b.distance - a.distance)[0];
   return best && Int8Array.from(Buffer.from(best.genes, 'base64'));
