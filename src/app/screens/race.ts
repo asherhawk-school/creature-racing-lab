@@ -12,6 +12,7 @@ import { records } from '../records.ts';
 import { RIVALS, SKILLS, rivalCreature } from '../rivals.ts';
 import type { Skill } from '../rivals.ts';
 import type { Screen } from '../screen.ts';
+import { tutorial } from '../tutorial.ts';
 
 const FIRST_RIVALS = 4;
 
@@ -104,6 +105,7 @@ export class RaceScreen implements Screen {
     const event = { course: this.#course, level: this.#level, seed: 1 };
     const summary = await this.#view.run(event, racers, { label: 'Another race', action: () => this.#toSetup() });
     if (!summary) return;
+    tutorial.raceDone();
     const better = await records.add(event, racers, summary);
     if (better.length > 0) this.#view.note(`New personal best for ${better.map((i) => racers[i]!.name).join(' and ')}!`);
   }

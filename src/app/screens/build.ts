@@ -9,11 +9,14 @@ import {
   holdingJoint, idleJoints, mirrorLimb, moveEnd, moveLimb, newCreature, pointAlong, removeLimb, renameLimb, toggleFootPad,
   twinLimb,
 } from '../../core/edit.ts';
+import { DEFAULT_LOOK, LOOK_PARTS } from '../../core/look.ts';
+import type { Look } from '../../core/look.ts';
 import { Simulation } from '../../core/simulation.ts';
 import { CREATURES } from '../../creatures/index.ts';
 import { button, choice, h } from '../../ui/dom.ts';
-import { drawCreature, readEfforts, readPose, restPose } from '../../ui/drawCreature.ts';
+import { PAINTS, drawCreature, readEfforts, readPose, restPose } from '../../ui/drawCreature.ts';
 import { CanvasPainter } from '../../ui/painter.ts';
+import { play } from '../../ui/sound.ts';
 import { lab } from '../lab.ts';
 import { go } from '../screen.ts';
 import type { Screen } from '../screen.ts';
@@ -52,6 +55,7 @@ export class BuildScreen implements Screen {
   readonly #fill = button('Add missing muscles', () => this.#edit(fillMuscles(this.#c)));
   readonly #drop = button('Drop test', () => this.#test('limp'));
   readonly #hand = button('Move by hand', () => this.#test('hand'));
+  readonly #looks = h('div', { class: 'looks' });
   readonly #hands = h('section', { class: 'hands' });
   readonly #save = button('Save', () => void this.#store('home'));
   readonly #train = button('Save and train', () => void this.#store('train'), { class: 'primary' });
@@ -92,7 +96,8 @@ export class BuildScreen implements Screen {
 
     const files = h('details', { class: 'files' }, h('summary', {}, 'Creature files'),
       h('div', { class: 'row' }, h('label', { class: 'file' }, 'Load a file', file), button('Save as a file', () => this.#download())));
-    this.#editing.append(this.#budget, this.#problems, this.#fill, this.#inspector, files);
+    this.#editing.append(this.#budget, this.#problems, this.#fill, this.#inspector,
+      h('details', { class: 'files' }, h('summary', {}, 'Looks'), this.#looks), files);
     this.element = h('div', { class: 'screen split' }, this.#view, h('aside', { class: 'panel' },
       h('label', { class: 'field', htmlFor: 'creature-name' }, 'Name', this.#name),
       starters,
@@ -262,7 +267,27 @@ export class BuildScreen implements Screen {
     this.#showProblems(result.ok ? [] : result.errors);
     for (const b of [this.#save, this.#train, this.#drop, this.#hand]) b.disabled = !result.ok;
     this.#inspect();
+    this.#dress();
     this.#draw();
+  }
+
+  /** Color, pattern, eyes and hat. None of it changes how a creature moves. */
+  #dress(): void {
+    const look = this.#c.look ?? DEFAULT_LOOK;
+    const wear = (part: keyof Look, value: number) => this.#edit({ ...this.#c, look: { ...look, [part]: value } });
+    const select = (part: 'pattern' | 'eyes' | 'hat', label: string) => {
+      const id = `look-${part}`;
+      const box = h('select', { id, on: { change: () => wear(part, Number(box.value)) } },
+        ...LOOK_PARTS[part].map((name, i) => h('option', { value: String(i), selected: look[part] === i }, name)));
+      return h('label', { class: 'field', htmlFor: id }, label, box);
+    };
+    this.#looks.replaceChildren(
+      h('div', { class: 'swatches', attrs: { role: 'group', 'aria-label': 'Color' } }, ...LOOK_PARTS.color.map((name, i) => {
+        const swatch = button('', () => wear('color', i), { title: name, attrs: { 'aria-label': name, 'aria-pressed': String(look.color === i) } });
+        swatch.style.background = `#${PAINTS[i]![0].toString(16).padStart(6, '0')}`;
+        return swatch;
+      })),
+      select('pattern', 'Pattern'), select('eyes', 'Eyes'), select('hat', 'Hat'));
   }
 
   #showProblems(errors: string[]): void {
@@ -502,6 +527,7 @@ export class BuildScreen implements Screen {
         const { creature, id } = addLimb(this.#c, drag.parent, drag.from, drag.to, thickness);
         this.#picked = { kind: 'limb', id };
         this.#edit(creature);
+        play('pop');
       }
     } else if (drag.kind === 'new-muscle') {
       const b = this.#limbAt(drag.to);
@@ -509,6 +535,7 @@ export class BuildScreen implements Screen {
         const next = addMuscle(this.#c, drag.a, drag.aAt, b, drag.to);
         this.#picked = { kind: 'muscle', id: next.muscles.at(-1)!.id };
         this.#edit(next);
+        play('pop');
       } else this.#hint.textContent = 'A muscle has to end on another limb.';
     } else if (this.#c !== drag.start) {
       this.#remember(drag.start);

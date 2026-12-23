@@ -1,6 +1,7 @@
 import type { Level } from '../core/courses.ts';
 import { runGeneration, startTraining } from '../learn/trainer.ts';
 import type { Subject, Training } from '../learn/trainer.ts';
+import { play } from '../ui/sound.ts';
 import { lab } from './lab.ts';
 import { db } from './store.ts';
 import { resetWorkers, workers } from './workers.ts';
@@ -72,6 +73,7 @@ class Session extends EventTarget {
         await runGeneration(training, workers().run);
         await this.#save(petId, training);
         this.#changed('generation');
+        if (training.milestones.at(-1)?.generation === training.cma.generation) play('improve');
       }
     } catch (error) {
       this.running = false;

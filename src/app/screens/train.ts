@@ -2,7 +2,7 @@ import { Runner } from '../../core/attempt.ts';
 import { brainSize } from '../../core/brain.ts';
 import type { Genes } from '../../core/brain.ts';
 import { CONFIG } from '../../core/config.ts';
-import { COURSES, COURSE_IDS, LEVEL_DIFFICULTY, buildTrack } from '../../core/courses.ts';
+import { COURSES, COURSE_IDS, LEVELS, LEVEL_DIFFICULTY, buildTrack } from '../../core/courses.ts';
 import type { CourseId, Level, Track } from '../../core/courses.ts';
 import type { Creature } from '../../core/creature.ts';
 import type { Terrain } from '../../core/terrain.ts';
@@ -11,6 +11,8 @@ import { BrainView } from '../../ui/brainView.ts';
 import { button, choice, h } from '../../ui/dom.ts';
 import { readEfforts, readPose, thumbnail } from '../../ui/drawCreature.ts';
 import type { Pose } from '../../ui/drawCreature.ts';
+import { CourseChart } from '../../ui/courseChart.ts';
+import type { Report } from '../../ui/courseChart.ts';
 import { FamilyTree } from '../../ui/familyTree.ts';
 import { Scene } from '../../ui/scene.ts';
 import { ScoreChart } from '../../ui/scoreChart.ts';
@@ -18,7 +20,9 @@ import { lab } from '../lab.ts';
 import type { Pet } from '../lab.ts';
 import { go } from '../screen.ts';
 import type { Screen } from '../screen.ts';
+import { LEVEL_NAMES } from '../raceView.ts';
 import { session } from '../session.ts';
+import { workers } from '../workers.ts';
 
 /** Seconds one showing lasts, and how long to look at a fall. */
 const SHOW_SECONDS = 15;
@@ -53,6 +57,11 @@ export class TrainScreen implements Screen {
   readonly #setup = h('div', { class: 'setup' });
   readonly #blank = h('input', { type: 'checkbox', id: 'blank-brain' });
   readonly #restart = button('Train on something else', () => { this.#choosing = true; this.#refresh(); });
+  readonly #courses = new CourseChart();
+  readonly #testLevel = choice<Level>('Course difficulty', LEVELS.map((id) => [id, LEVEL_NAMES[id]] as const), 'race', (v) => { this.#reportLevel = v; void this.#test(); });
+  readonly #report = h('section', { class: 'report' }, this.#testLevel, this.#courses.element);
+  #reportLevel: Level = 'race';
+  #testing = '';
   readonly #message = h('p', { class: 'message', attrs: { role: 'status' } });
   #modeChoice;
   #scene: Scene | null = null;
@@ -88,7 +97,7 @@ export class TrainScreen implements Screen {
       h('div', { class: 'readouts' }, this.#chart.element, this.#brain.element),
       h('aside', { class: 'panel' },
         h('div', { class: 'who' }, this.#thumb, h('div', {}, this.#title, this.#petPicker)),
-        this.#setup, this.#main, this.#restart, this.#message, this.#stats, this.#tree.element,
+        this.#setup, this.#main, this.#restart, this.#message, this.#stats, this.#tree.element, this.#report,
         h('div', { class: 'row' },
           button('Edit body', () => this.#pet && go('build', this.#pet.id)),
           button('Race it', () => this.#pet && go('race', this.#pet.id)))),
@@ -170,6 +179,7 @@ export class TrainScreen implements Screen {
     this.#message.textContent = session.error
       ? `Training stopped: ${session.error}`
       : running ? 'Learning. Every generation is saved.' : training ? 'Paused and saved.' : 'Pick a course, then start.';
+    void this.#test();
     this.#chart.update(training?.history ?? []);
     this.#tree.update(training);
     const row = (name: string, value: string) => [h('dt', {}, name), h('dd', {}, value)];
@@ -183,6 +193,36 @@ export class TrainScreen implements Screen {
       ...row('Time spent', minutes(training.seconds)),
       ...row('Caught cheating', String(training.cheaters.length)),
     ] : []));
+  }
+
+  /** Races the creature alone on every course, out of sight. */
+  async #test(): Promise<void> {
+    const pet = this.#pet;
+    if (!pet) return;
+    const level = this.#reportLevel;
+    const known = pet.report?.level === level && pet.report.generations === pet.generations ? pet.report.results : null;
+    // While it is learning, the workers have better things to do.
+    this.#report.hidden = !pet.genes || session.running;
+    if (this.#report.hidden) return;
+    this.#courses.update(known ?? {}, level);
+    const key = `${pet.id} ${level} ${pet.generations}`;
+    if (known || this.#testing === key) return;
+    this.#testing = key;
+    const { creature, genes, generations } = pet;
+    const results: Report = {};
+    try {
+      await Promise.all(COURSE_IDS.map(async (course) => {
+        const { results: [result] } = await workers().race({ course, level, seed: 1, entrants: [{ creature, genes: genes! }] });
+        results[course] = result!;
+        if (this.#testing === key) this.#courses.update(results, level);
+      }));
+    } catch {
+      return; // The workers were restarted. The next visit tests again.
+    }
+    if (this.#testing !== key) return;
+    this.#testing = '';
+    pet.report = { level, generations, results };
+    await lab.save(pet);
   }
 
   #setMode(mode: Mode): void {
