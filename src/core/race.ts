@@ -150,13 +150,26 @@ export interface RaceResult {
   falls: number;
 }
 
-/** Runs a whole race without showing it. Results are in lane order. */
-export function runRace(setup: RaceSetup): { results: RaceResult[]; order: number[]; seconds: number } {
+export interface RaceSummary {
+  /** In lane order. */
+  results: RaceResult[];
+  /** Lane numbers from first place to last. */
+  order: number[];
+  seconds: number;
+}
+
+/** What to remember about a race that is decided. */
+export function summarize(race: Race): RaceSummary {
+  const results = race.lanes.map(({ time, best, falls }) => ({ time, distance: Math.min(best, race.finish), falls }));
+  return { results, order: race.order(), seconds: race.seconds };
+}
+
+/** Runs a whole race without showing it. */
+export function runRace(setup: RaceSetup): RaceSummary {
   const race = new Race(setup);
   // Seconds and places are final once the race is decided.
   while (!race.decided) race.step();
-  const results = race.lanes.map(({ time, best, falls }) => ({ time, distance: Math.min(best, race.finish), falls }));
-  const summary = { results, order: race.order(), seconds: race.seconds };
+  const summary = summarize(race);
   race.free();
   return summary;
 }

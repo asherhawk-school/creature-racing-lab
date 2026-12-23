@@ -1,10 +1,9 @@
 import type { Level } from '../core/courses.ts';
-import { browserPool } from '../learn/browserPool.ts';
-import type { Pool } from '../learn/jobs.ts';
 import { runGeneration, startTraining } from '../learn/trainer.ts';
 import type { Subject, Training } from '../learn/trainer.ts';
 import { lab } from './lab.ts';
 import { db } from './store.ts';
+import { resetWorkers, workers } from './workers.ts';
 
 /**
  * Trains one creature at a time, in the background, whatever screen is open.
@@ -15,7 +14,6 @@ class Session extends EventTarget {
   training: Training | null = null;
   running = false;
   error: string | null = null;
-  #pool: Pool | null = null;
   /** Finishes when the current generation is saved. */
   #working: Promise<void> = Promise.resolve();
 
@@ -55,8 +53,7 @@ class Session extends EventTarget {
     if (this.running || !this.training || !this.petId) return;
     this.running = true;
     this.error = null;
-    this.#pool ??= browserPool();
-    this.#working = this.#loop(this.petId, this.training, this.#pool);
+    this.#working = this.#loop(this.petId, this.training);
     this.#changed('change');
   }
 
@@ -69,18 +66,17 @@ class Session extends EventTarget {
     await this.#working;
   }
 
-  async #loop(petId: string, training: Training, pool: Pool): Promise<void> {
+  async #loop(petId: string, training: Training): Promise<void> {
     try {
       while (this.running && this.training === training) {
-        await runGeneration(training, pool.run);
+        await runGeneration(training, workers().run);
         await this.#save(petId, training);
         this.#changed('generation');
       }
     } catch (error) {
       this.running = false;
       this.error = error instanceof Error ? error.message : String(error);
-      this.#pool?.stop();
-      this.#pool = null;
+      resetWorkers();
       this.#changed('change');
     }
   }

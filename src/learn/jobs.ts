@@ -4,6 +4,8 @@ import type { Genes } from '../core/brain.ts';
 import { buildTrack } from '../core/courses.ts';
 import type { Track } from '../core/courses.ts';
 import type { Creature } from '../core/creature.ts';
+import { runRace } from '../core/race.ts';
+import type { RaceSetup, RaceSummary } from '../core/race.ts';
 import type { Terrain } from '../core/terrain.ts';
 
 /** One attempt for a worker to run. Plain data, so it can be sent to one. */
@@ -19,15 +21,14 @@ export interface Job {
 /** Runs a list of jobs somewhere and returns the results in the same order. */
 export type RunJobs = (creature: Creature, jobs: Job[]) => Promise<AttemptResult[]>;
 
-export interface WorkRequest {
-  id: number;
-  creature: Creature;
-  jobs: Job[];
-}
+/** Either a few training attempts, or one whole race. */
+export type WorkRequest = { id: number; creature: Creature; jobs: Job[] } | { id: number; race: RaceSetup };
+export type WorkReply = { id: number; results: AttemptResult[] } | { id: number; race: RaceSummary };
 
-export interface WorkReply {
-  id: number;
-  results: AttemptResult[];
+/** Everything a worker does. */
+export function doWork(request: WorkRequest): WorkReply {
+  if ('race' in request) return { id: request.id, race: runRace(request.race) };
+  return { id: request.id, results: runJobs(request.creature, request.jobs) };
 }
 
 /** Attempts in one generation share their ground, so keep the last few. */
@@ -64,17 +65,18 @@ const CHUNK = 2;
 export class Pool {
   readonly size: number;
   readonly #workers: WorkerLike[];
-  readonly #waiting = new Map<number, { done: (r: AttemptResult[]) => void; failed: (e: Error) => void }>();
+  readonly #waiting = new Map<number, { done: (reply: WorkReply) => void; failed: (e: Error) => void }>();
   #nextId = 0;
+  #nextRace = 0;
   #stopped = false;
 
   constructor(workers: WorkerLike[]) {
     this.#workers = workers;
     this.size = workers.length;
     for (const worker of workers) {
-      worker.onReply(({ id, results }) => {
-        this.#waiting.get(id)?.done(results);
-        this.#waiting.delete(id);
+      worker.onReply((reply) => {
+        this.#waiting.get(reply.id)?.done(reply);
+        this.#waiting.delete(reply.id);
       });
       worker.onError((error) => this.#failAll(error));
     }
@@ -93,16 +95,27 @@ export class Pool {
       while (next < jobs.length) {
         const from = next;
         next += CHUNK;
-        const id = this.#nextId++;
-        const part = await new Promise<AttemptResult[]>((done, failed) => {
-          this.#waiting.set(id, { done, failed });
-          worker.send({ id, creature, jobs: jobs.slice(from, from + CHUNK) });
-        });
-        part.forEach((result, i) => { results[from + i] = result; });
+        const part = await this.#ask(worker, { id: this.#nextId++, creature, jobs: jobs.slice(from, from + CHUNK) });
+        if ('results' in part) part.results.forEach((result, i) => { results[from + i] = result; });
       }
     }));
     return results;
   };
+
+  /** Runs a whole race out of sight. Several can run at the same time. */
+  async race(setup: RaceSetup): Promise<RaceSummary> {
+    if (this.#stopped) throw new Error('The workers have stopped.');
+    const reply = await this.#ask(this.#workers[this.#nextRace++ % this.#workers.length]!, { id: this.#nextId++, race: setup });
+    if (!('race' in reply)) throw new Error('A worker answered the wrong question.');
+    return reply.race;
+  }
+
+  #ask(worker: WorkerLike, request: WorkRequest): Promise<WorkReply> {
+    return new Promise((done, failed) => {
+      this.#waiting.set(request.id, { done, failed });
+      worker.send(request);
+    });
+  }
 
   stop(): void {
     this.#stopped = true;

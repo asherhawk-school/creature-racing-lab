@@ -2,7 +2,7 @@
  * Trains one starter on every course and keeps every champion it finds.
  * node scripts/trainStarter.ts <creature> <workers> <generations> [seed] [courses]
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Genes } from '../src/core/brain.ts';
 import { COURSE_IDS } from '../src/core/courses.ts';
 import type { CourseId } from '../src/core/courses.ts';
@@ -18,6 +18,12 @@ mkdirSync(folder, { recursive: true });
 
 let walk: Genes | undefined;
 for (const course of COURSE_IDS.filter((c) => c === 'flat' || !only || only.split(',').includes(c)) as CourseId[]) {
+  const file = new URL(`${name}-${course}-${seed}.json`, folder);
+  if (existsSync(file)) {
+    // Carry on where an earlier run stopped.
+    if (course === 'flat') walk = Int8Array.from(Buffer.from(JSON.parse(readFileSync(file, 'utf8')).at(-1).genes, 'base64'));
+    continue;
+  }
   // Everyone learns to walk first. The other courses build on that.
   const training = startTraining(creature, { subject: course, level: 'race', seed: Number(seed), ...(walk && { from: walk }) });
   const champions = [];
@@ -27,7 +33,7 @@ for (const course of COURSE_IDS.filter((c) => c === 'flat' || !only || only.spli
     if (generation === training.cma.generation) champions.push({ generation, distance, genes: Buffer.from(genes.buffer).toString('base64') });
   }
   if (course === 'flat') walk = training.champion.genes;
-  writeFileSync(new URL(`${name}-${course}-${seed}.json`, folder), JSON.stringify(champions));
+  writeFileSync(file, JSON.stringify(champions));
   console.log(`${name} ${course}: ${training.champion.distance.toFixed(1)} m, middle ${training.history.at(-1)!.middle.toFixed(1)}, hard ${training.difficulty.toFixed(2)}, ${champions.length} champions, ${training.seconds.toFixed(0)} s`);
 }
 pool.stop();

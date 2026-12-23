@@ -5,6 +5,12 @@
  */
 export const CONFIG = {
   physics: {
+    /**
+     * Raise this whenever a change alters how creatures move (the recorded codes
+     * in the tests change). Creature codes carry it, so that two friends know
+     * whether their races can match.
+     */
+    version: 1,
     /** Physics steps per simulated second. */
     stepsPerSecond: 120,
     /** How often a brain (or a slider) may change the muscles. */
