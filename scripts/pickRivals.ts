@@ -59,6 +59,10 @@ const honest = async (name: string, genes: string, course: CourseId): Promise<bo
   return checked[key]!;
 };
 
+/** Weakest first. Finishing the normal course counts for more than being quick on the easy one. */
+const byStrength = (a: Tried, b: Tried) =>
+  Number(a.result.time !== null) - Number(b.result.time !== null) || a.speed - b.speed;
+
 /** Six brains, slowest first: a slow, a middle and a fast pair. */
 function ladder(tried: Tried[]): Tried[] {
   const best = tried.at(-1)!;
@@ -67,7 +71,7 @@ function ladder(tried: Tried[]): Tried[] {
     .sort((a, b) => Math.abs(a.speed - best.speed * share) - Math.abs(b.speed - best.speed * share))[0] ?? best;
   const picked: Tried[] = [best];
   for (const share of [0.92, 0.72, 0.65, 0.45, 0.35]) picked.push(near(share, picked));
-  return picked.sort((a, b) => a.speed - b.speed);
+  return picked.sort(byStrength);
 }
 
 /** Called often, so that a run that is stopped early can carry on later. */
@@ -94,14 +98,14 @@ await Promise.all(CREATURES.flatMap(({ name }) => COURSE_IDS.map(async (course) 
   const fair = await Promise.all(tried.map((t) => honest(name, t.genes, course)));
   const caught = fair.filter((ok) => !ok).length;
   if (caught < tried.length) tried.splice(0, tried.length, ...tried.filter((_, i) => fair[i]));
-  tried.sort((a, b) => a.speed - b.speed);
+  tried.sort(byStrength);
   remember();
   const six = ladder(tried);
   (trained[name] ??= {})[course] = six.map((t) => t.genes);
   const best = tried.at(-1)!;
   const hard = await race(name, best.genes, course, 'hard');
   const show = (r: RaceResult) => (r.time !== null ? `${r.time.toFixed(1)} s` : `${r.distance.toFixed(0)} m`);
-  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(best.practice)}  hard ${show(hard)}  fastest normal ${Math.max(...tried.map((t) => courseSpeed(course, 'race', t.result))).toFixed(2)}  cheats ${caught}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
+  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(best.practice)}  hard ${show(hard)}  fastest normal ${Math.max(...tried.map((t) => courseSpeed(course, 'race', t.result))).toFixed(2)}  cheats ${caught}${caught === fair.length ? ' (ALL)' : ''}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
 })));
 pool.stop();
 remember();
