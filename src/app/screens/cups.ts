@@ -234,12 +234,12 @@ export class CupsScreen implements Screen {
       const races = cup.races.filter((r) => r.round === round);
       return h('div', { class: 'round' },
         h('h3', {}, ROUND_NAMES[round + ROUND_NAMES.length - rounds.length]!, h('span', { class: 'hint' }, ` ${COURSES[races[0]!.course].name}`)),
-        ...races.map((race) => h('div', { class: 'match' }, ...[0, 1].map((slot) => {
+        h('div', { class: 'matches' }, ...races.map((race) => h('div', { class: 'match' }, ...[0, 1].map((slot) => {
           const n = race.entrants[slot];
           const state = race.order && n !== undefined ? (race.order[0] === n ? 'won' : 'lost') : '';
           return h('div', { class: `${state} ${n !== undefined && entrants[n]!.petId ? 'mine' : ''}` },
             n === undefined ? 'To be decided' : entrants[n]!.name, state === 'won' && h('span', {}, ' won'));
-        }))));
+        })))));
     }));
   }
 }
