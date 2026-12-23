@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`results match the recorded ones 1`] = `
+{
+  "Biped": "31808980",
+  "Dog": "b7767347",
+  "Worm": "64afa221",
+}
+`;
