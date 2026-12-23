@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { CONFIG } from '../src/core/config.ts';
-import { COURSE_IDS } from '../src/core/courses.ts';
+import { COURSE_IDS, raceTrack } from '../src/core/courses.ts';
 import type { CourseId, Level } from '../src/core/courses.ts';
 import type { RaceResult } from '../src/core/race.ts';
 import { CREATURES } from '../src/creatures/index.ts';
@@ -20,8 +20,10 @@ const files = readdirSync(folder).filter((f) => f.endsWith('.json'));
 
 interface Tried {
   genes: string;
+  /** Average over the practice and the normal course, so that nobody is good at only one. */
   speed: number;
   result: RaceResult;
+  practice: RaceResult;
 }
 
 const decode = (text: string) => Int8Array.from(Buffer.from(text, 'base64'));
@@ -29,10 +31,27 @@ const decode = (text: string) => Int8Array.from(Buffer.from(text, 'base64'));
 /** Races that were run before. The same body, brain and course always give the same result. */
 const memory = new URL('../runs/races.json', import.meta.url);
 const known: Record<string, RaceResult> = existsSync(memory) ? JSON.parse(readFileSync(memory, 'utf8')) : {};
+const checkMemory = new URL('../runs/checked.json', import.meta.url);
+const checked: Record<string, boolean> = existsSync(checkMemory) ? JSON.parse(readFileSync(checkMemory, 'utf8')) : {};
 const race = async (name: string, genes: string, course: CourseId, level: Level): Promise<RaceResult> => {
   const creature = CREATURES.find((c) => c.name === name)!;
   const key = createHash('sha1').update(JSON.stringify([CONFIG.physics.version, creature, genes, course, level])).digest('base64');
   return known[key] ??= (await pool.race({ course, level, seed: 1, entrants: [{ creature, genes: decode(genes) }] })).results[0]!;
+};
+
+/**
+ * A brain that only works at one physics step size is using a bug. Training
+ * checks its champions for this, but not the brains in between.
+ */
+const honest = async (name: string, genes: string, course: CourseId): Promise<boolean> => {
+  const creature = CREATURES.find((c) => c.name === name)!;
+  const key = createHash('sha1').update(JSON.stringify([CONFIG.physics.version, creature, genes, course, 'half step'])).digest('base64');
+  if (!(key in checked)) {
+    const job = { genes: decode(genes), track: raceTrack(course, 'race'), seconds: CONFIG.attempt.seconds, uprightBonus: 0 };
+    const [normal, half] = await pool.run(creature, [job, { ...job, stepsPerSecond: CONFIG.physics.stepsPerSecond * 2 }]);
+    checked[key] = normal!.distance < CONFIG.learning.halfStepFrom || half!.distance >= normal!.distance * CONFIG.learning.halfStepShare;
+  }
+  return checked[key]!;
 };
 
 /** Six brains, slowest first: a slow, a middle and a fast pair. */
@@ -58,19 +77,23 @@ await Promise.all(CREATURES.flatMap(({ name }) => COURSE_IDS.map(async (course) 
   const spread = Array.from({ length: count }, (_, i) => all[Math.round((i * (all.length - 1)) / Math.max(1, count - 1))]!);
   const chosen = [...new Set([...spread, ...all.slice(-4)].map((c) => c.genes))];
   const tried = await Promise.all(chosen.map(async (genes): Promise<Tried> => {
-    const result = await race(name, genes, course, 'race');
-    return { genes, result, speed: courseSpeed(course, 'race', result) };
+    const [result, practice] = await Promise.all([race(name, genes, course, 'race'), race(name, genes, course, 'practice')]);
+    return { genes, result, practice, speed: (courseSpeed(course, 'race', result) + courseSpeed(course, 'practice', practice)) / 2 };
   }));
+  const fair = await Promise.all(tried.map((t) => honest(name, t.genes, course)));
+  const caught = fair.filter((ok) => !ok).length;
+  if (caught < tried.length) tried.splice(0, tried.length, ...tried.filter((_, i) => fair[i]));
   tried.sort((a, b) => a.speed - b.speed);
   const six = ladder(tried);
   (trained[name] ??= {})[course] = six.map((t) => t.genes);
   const best = tried.at(-1)!;
-  const others = await Promise.all((['practice', 'hard'] as const).map((level) => race(name, best.genes, course, level)));
+  const hard = await race(name, best.genes, course, 'hard');
   const show = (r: RaceResult) => (r.time !== null ? `${r.time.toFixed(1)} s` : `${r.distance.toFixed(0)} m`);
-  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(others[0]!)}  hard ${show(others[1]!)}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
+  report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(best.practice)}  hard ${show(hard)}  fastest normal ${Math.max(...tried.map((t) => courseSpeed(course, 'race', t.result))).toFixed(2)}  cheats ${caught}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
 })));
 pool.stop();
 writeFileSync(memory, JSON.stringify(known));
+writeFileSync(checkMemory, JSON.stringify(checked));
 
 if (process.argv.includes('--write')) {
   writeFileSync(new URL('../src/creatures/trained.json', import.meta.url), JSON.stringify(trained));

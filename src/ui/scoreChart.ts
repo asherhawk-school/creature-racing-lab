@@ -40,7 +40,8 @@ export class ScoreChart {
           const key = h('i');
           key.style.background = color;
           return h('span', {}, key, name);
-        }))),
+        })),
+        this.#note),
       this.#plot, this.#table);
     this.#plot.addEventListener('pointermove', (e) => this.#point(e.offsetX));
     this.#plot.addEventListener('pointerleave', () => { this.#tip.hidden = true; this.#line?.setAttribute('visibility', 'hidden'); });
@@ -49,10 +50,13 @@ export class ScoreChart {
     }).observe(this.#plot);
   }
 
+  readonly #note = h('span', { class: 'hint' });
   #line: SVGElement | null = null;
 
-  update(history: GenerationRecord[]): void {
+  /** `easier` says that the attempts run on easier ground than the champion's test. */
+  update(history: GenerationRecord[], easier = false): void {
     this.#history = history;
+    this.#note.textContent = easier ? 'The champion is tested at full difficulty. The attempts still run on easier ground.' : '';
     this.#draw();
     if (this.#table.open) this.#fillTable();
   }

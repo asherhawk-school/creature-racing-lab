@@ -38,7 +38,7 @@ All eight stages are built. Numbers were measured on an Apple M1 with 8 cores th
 ### Stage 6: Racing
 | "Done when" | Result | Check |
 |---|---|---|
-| 8 creatures race at 60 fps | A frame takes 6 ms of work (9 ms for the slowest 5%). 60 fps allows 16.7 ms | measured in the browser |
+| 8 creatures race at 60 fps | 59 to 60 frames per second on a very busy computer. A frame takes 6 ms of work (9 ms for the slowest 5%), and 60 fps allows 16.7 ms | measured in the browser |
 | Replaying a race gives the same result | Identical bit for bit with 8 creatures | `tests/race.test.ts` |
 
 ### Stage 7: Tournaments and sharing
@@ -62,7 +62,7 @@ Codes are 693 to 1,245 characters for the six starters.
 | `npm run test:quick` | Everything except the long runs and the speed test |
 | `npm run bench` | Prints how fast the physics runs |
 | `node scripts/trainStarter.ts Dog 4 120` | Trains a starter on every course with 4 workers. Results go to `runs/` |
-| `node scripts/pickRivals.ts 4 10 --write` | Races the saved brains and writes the rivals to `src/creatures/trained.json` |
+| `node scripts/pickRivals.ts 4 10 --write` | Races the saved brains and writes the rivals to `src/creatures/trained.json`. Remembers old races in `runs/races.json` |
 
 ## Where things are
 | Folder | What is in it |
@@ -83,6 +83,8 @@ Codes are 693 to 1,245 characters for the six starters.
 - **Brains are one byte per number everywhere**, in training as well as in races. What you train is exactly what your friend gets.
 - **Limbs of one creature pass through each other**, so left and right legs can overlap in side view.
 - **Muscle power budget:** the sum of all muscle strengths. Every muscle has the same top speed, so this is also the total power.
+- **Training ground adapts both ways.** It starts easy, gets harder while most of a generation copes, and gets easier when they do not. Before this, the frog got stuck on hurdles that were too high to learn from.
+- **Rivals are picked by real races**, not by their training score, on both the practice and the normal course. A brain that is quick for 10 seconds can still fall over at 50 m.
 - **Physics version:** raise `CONFIG.physics.version` whenever a change alters how creatures move. Codes carry it, and the game warns about codes from another version.
 
 ## Known bugs and limits

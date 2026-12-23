@@ -180,7 +180,8 @@ export class TrainScreen implements Screen {
       ? `Training stopped: ${session.error}`
       : running ? 'Learning. Every generation is saved.' : training ? 'Paused and saved.' : 'Pick a course, then start.';
     void this.#test();
-    this.#chart.update(training?.history ?? []);
+    const easier = !!training && training.subject !== 'flat' && training.difficulty < LEVEL_DIFFICULTY[training.level];
+    this.#chart.update(training?.history ?? [], easier);
     this.#tree.update(training);
     const row = (name: string, value: string) => [h('dt', {}, name), h('dd', {}, value)];
     const minutes = (t: number) => (t < 60 ? `${t.toFixed(0)} s` : `${Math.floor(t / 60)} min ${Math.round(t % 60)} s`);
