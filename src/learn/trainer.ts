@@ -85,7 +85,8 @@ export function startTraining(creature: Creature, options: TrainingOptions = {})
     seed,
     population: options.population ?? L.population,
     cma: startCma(size, from ? L.nextStep : L.firstStep, seed * 104729 + 1, from),
-    difficulty: from ? L.nextDifficulty : 0,
+    // Always starts easy. That also shows how far this body can go at its best.
+    difficulty: 0,
     attempts: 0,
     seconds: 0,
     champion: { genes, generation: 0, distance: 0 },

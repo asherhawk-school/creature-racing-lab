@@ -145,9 +145,8 @@ export const CONFIG = {
     population: 64,
     /** First step size of the search, in weight units. */
     firstStep: 0.5,
-    /** Smaller first step, and first difficulty, when a trained brain learns more. */
+    /** Smaller first step when a trained brain learns more. */
     nextStep: 0.15,
-    nextDifficulty: 0.2,
     /**
      * The ground gets harder once the middle attempt gets this share of the
      * furthest it has ever been, within these limits in metres. Below half of
@@ -155,7 +154,7 @@ export const CONFIG = {
      */
     readyShare: 0.6,
     minReady: 4,
-    maxReady: 10,
+    maxReady: 7,
     difficultyStep: 0.03,
     /** Random bumps added to training ground, in metres. */
     roughness: 0.015,

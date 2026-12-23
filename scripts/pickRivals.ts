@@ -3,7 +3,9 @@
  * Writes the rivals' brains, and a report of who is best at what.
  * node scripts/pickRivals.ts [workers] [champions to try per course]
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { CONFIG } from '../src/core/config.ts';
 import { COURSE_IDS } from '../src/core/courses.ts';
 import type { CourseId, Level } from '../src/core/courses.ts';
 import type { RaceResult } from '../src/core/race.ts';
@@ -23,9 +25,14 @@ interface Tried {
 }
 
 const decode = (text: string) => Int8Array.from(Buffer.from(text, 'base64'));
+
+/** Races that were run before. The same body, brain and course always give the same result. */
+const memory = new URL('../runs/races.json', import.meta.url);
+const known: Record<string, RaceResult> = existsSync(memory) ? JSON.parse(readFileSync(memory, 'utf8')) : {};
 const race = async (name: string, genes: string, course: CourseId, level: Level): Promise<RaceResult> => {
   const creature = CREATURES.find((c) => c.name === name)!;
-  return (await pool.race({ course, level, seed: 1, entrants: [{ creature, genes: decode(genes) }] })).results[0]!;
+  const key = createHash('sha1').update(JSON.stringify([CONFIG.physics.version, creature, genes, course, level])).digest('base64');
+  return known[key] ??= (await pool.race({ course, level, seed: 1, entrants: [{ creature, genes: decode(genes) }] })).results[0]!;
 };
 
 /** Six brains, slowest first: a slow, a middle and a fast pair. */
@@ -63,6 +70,7 @@ await Promise.all(CREATURES.flatMap(({ name }) => COURSE_IDS.map(async (course) 
   report.push(`${course.padEnd(8)} ${name.padEnd(7)} ${best.speed.toFixed(2)} m/s  normal ${show(best.result)}  practice ${show(others[0]!)}  hard ${show(others[1]!)}  finishers ${tried.filter((t) => t.result.time !== null).length}/${tried.length}  ladder ${six.map((t) => t.speed.toFixed(2)).join(' ')}`);
 })));
 pool.stop();
+writeFileSync(memory, JSON.stringify(known));
 
 if (process.argv.includes('--write')) {
   writeFileSync(new URL('../src/creatures/trained.json', import.meta.url), JSON.stringify(trained));
