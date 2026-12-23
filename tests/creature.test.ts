@@ -16,7 +16,7 @@ function errorsAfter(change: (dog: Json) => void): string[] {
 }
 
 test('all built-in creatures load and fit the budget', () => {
-  expect(CREATURES.map((c) => c.name)).toEqual(['Dog', 'Biped', 'Worm']);
+  expect(CREATURES.map((c) => c.name)).toEqual(['Dog', 'Biped', 'Worm', 'Frog', 'Crab', 'Gerald']);
   for (const creature of [...CREATURES, biggestCreature()]) {
     expect(totalWeight(creature)).toBeLessThanOrEqual(CONFIG.budget.weight);
     expect(totalStrength(creature)).toBeLessThanOrEqual(CONFIG.budget.strength);

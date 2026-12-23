@@ -1,5 +1,7 @@
 import { CONFIG } from './config.ts';
 import { PI, length } from './dmath.ts';
+import { cleanLook } from './look.ts';
+import type { Look } from './look.ts';
 
 /**
  * The creature file format.
@@ -53,6 +55,7 @@ export interface Creature {
   footPads: FootPad[];
   /** Id of the limb that must not hit the ground, if it has one. */
   head?: string;
+  look?: Look;
 }
 
 export type ParseResult =
@@ -279,6 +282,7 @@ export function parseCreature(data: unknown): ParseResult {
     format: 1, name: data.name as string, limbs: [...limbs.values()], joints, muscles, footPads,
   };
   if (data.head !== undefined) creature.head = data.head as string;
+  if (data.look !== undefined) creature.look = cleanLook(data.look);
 
   const loose = looseLimbs(creature);
   if (loose.length > 0) {

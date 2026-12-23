@@ -1,0 +1,401 @@
+{
+ "format": 1,
+ "name": "Crab",
+ "limbs": [
+  {
+   "id": "far front leg",
+   "from": [
+    0.14,
+    0.4
+   ],
+   "to": [
+    0.4,
+    0.48
+   ],
+   "thickness": 0.08
+  },
+  {
+   "id": "far front tip",
+   "from": [
+    0.4,
+    0.48
+   ],
+   "to": [
+    0.48,
+    0.09
+   ],
+   "thickness": 0.06
+  },
+  {
+   "id": "far back leg",
+   "from": [
+    -0.2,
+    0.4
+   ],
+   "to": [
+    -0.46,
+    0.48
+   ],
+   "thickness": 0.08
+  },
+  {
+   "id": "far back tip",
+   "from": [
+    -0.46,
+    0.48
+   ],
+   "to": [
+    -0.54,
+    0.09
+   ],
+   "thickness": 0.06
+  },
+  {
+   "id": "body",
+   "from": [
+    -0.2,
+    0.4
+   ],
+   "to": [
+    0.2,
+    0.4
+   ],
+   "thickness": 0.28
+  },
+  {
+   "id": "eyes",
+   "from": [
+    0.08,
+    0.5
+   ],
+   "to": [
+    0.1,
+    0.66
+   ],
+   "thickness": 0.1
+  },
+  {
+   "id": "back claw",
+   "from": [
+    -0.24,
+    0.46
+   ],
+   "to": [
+    -0.4,
+    0.7
+   ],
+   "thickness": 0.1
+  },
+  {
+   "id": "front claw",
+   "from": [
+    0.24,
+    0.46
+   ],
+   "to": [
+    0.42,
+    0.7
+   ],
+   "thickness": 0.1
+  },
+  {
+   "id": "near back leg",
+   "from": [
+    -0.2,
+    0.36
+   ],
+   "to": [
+    -0.46,
+    0.44
+   ],
+   "thickness": 0.08
+  },
+  {
+   "id": "near back tip",
+   "from": [
+    -0.46,
+    0.44
+   ],
+   "to": [
+    -0.54,
+    0.05
+   ],
+   "thickness": 0.06
+  },
+  {
+   "id": "near front leg",
+   "from": [
+    0.2,
+    0.36
+   ],
+   "to": [
+    0.46,
+    0.44
+   ],
+   "thickness": 0.08
+  },
+  {
+   "id": "near front tip",
+   "from": [
+    0.46,
+    0.44
+   ],
+   "to": [
+    0.54,
+    0.05
+   ],
+   "thickness": 0.06
+  }
+ ],
+ "joints": [
+  {
+   "a": "body",
+   "b": "eyes",
+   "at": [
+    0.08,
+    0.5
+   ],
+   "min": -10,
+   "max": 10
+  },
+  {
+   "a": "body",
+   "b": "back claw",
+   "at": [
+    -0.24,
+    0.46
+   ],
+   "min": -12,
+   "max": 12
+  },
+  {
+   "a": "body",
+   "b": "front claw",
+   "at": [
+    0.24,
+    0.46
+   ],
+   "min": -12,
+   "max": 12
+  },
+  {
+   "a": "body",
+   "b": "near back leg",
+   "at": [
+    -0.2,
+    0.36
+   ],
+   "min": -40,
+   "max": 50
+  },
+  {
+   "a": "near back leg",
+   "b": "near back tip",
+   "at": [
+    -0.46,
+    0.44
+   ],
+   "min": -50,
+   "max": 60
+  },
+  {
+   "a": "body",
+   "b": "near front leg",
+   "at": [
+    0.2,
+    0.36
+   ],
+   "min": -50,
+   "max": 40
+  },
+  {
+   "a": "near front leg",
+   "b": "near front tip",
+   "at": [
+    0.46,
+    0.44
+   ],
+   "min": -60,
+   "max": 50
+  },
+  {
+   "a": "body",
+   "b": "far back leg",
+   "at": [
+    -0.2,
+    0.4
+   ],
+   "min": -40,
+   "max": 50
+  },
+  {
+   "a": "far back leg",
+   "b": "far back tip",
+   "at": [
+    -0.46,
+    0.48
+   ],
+   "min": -50,
+   "max": 60
+  },
+  {
+   "a": "body",
+   "b": "far front leg",
+   "at": [
+    0.14,
+    0.4
+   ],
+   "min": -50,
+   "max": 40
+  },
+  {
+   "a": "far front leg",
+   "b": "far front tip",
+   "at": [
+    0.4,
+    0.48
+   ],
+   "min": -60,
+   "max": 50
+  }
+ ],
+ "muscles": [
+  {
+   "id": "near back leg muscle",
+   "a": "body",
+   "aAt": [
+    -0.08,
+    0.51
+   ],
+   "b": "near back leg",
+   "bAt": [
+    -0.38,
+    0.45
+   ],
+   "strength": 750
+  },
+  {
+   "id": "near back tip muscle",
+   "a": "near back leg",
+   "aAt": [
+    -0.34,
+    0.44
+   ],
+   "b": "near back tip",
+   "bAt": [
+    -0.5,
+    0.14
+   ],
+   "strength": 750
+  },
+  {
+   "id": "near front leg muscle",
+   "a": "body",
+   "aAt": [
+    0.08,
+    0.51
+   ],
+   "b": "near front leg",
+   "bAt": [
+    0.38,
+    0.45
+   ],
+   "strength": 750
+  },
+  {
+   "id": "near front tip muscle",
+   "a": "near front leg",
+   "aAt": [
+    0.34,
+    0.44
+   ],
+   "b": "near front tip",
+   "bAt": [
+    0.5,
+    0.14
+   ],
+   "strength": 750
+  },
+  {
+   "id": "far back leg muscle",
+   "a": "body",
+   "aAt": [
+    -0.08,
+    0.54
+   ],
+   "b": "far back leg",
+   "bAt": [
+    -0.38,
+    0.49
+   ],
+   "strength": 750
+  },
+  {
+   "id": "far back tip muscle",
+   "a": "far back leg",
+   "aAt": [
+    -0.34,
+    0.48
+   ],
+   "b": "far back tip",
+   "bAt": [
+    -0.5,
+    0.18
+   ],
+   "strength": 750
+  },
+  {
+   "id": "far front leg muscle",
+   "a": "body",
+   "aAt": [
+    0.02,
+    0.54
+   ],
+   "b": "far front leg",
+   "bAt": [
+    0.32,
+    0.49
+   ],
+   "strength": 750
+  },
+  {
+   "id": "far front tip muscle",
+   "a": "far front leg",
+   "aAt": [
+    0.28,
+    0.48
+   ],
+   "b": "far front tip",
+   "bAt": [
+    0.44,
+    0.18
+   ],
+   "strength": 750
+  }
+ ],
+ "footPads": [
+  {
+   "limb": "near back tip",
+   "end": "to"
+  },
+  {
+   "limb": "near front tip",
+   "end": "to"
+  },
+  {
+   "limb": "far back tip",
+   "end": "to"
+  },
+  {
+   "limb": "far front tip",
+   "end": "to"
+  }
+ ],
+ "head": "eyes",
+ "look": {
+  "color": 4,
+  "pattern": 0,
+  "eyes": 3,
+  "hat": 0
+ }
+}

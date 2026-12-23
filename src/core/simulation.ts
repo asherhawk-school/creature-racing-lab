@@ -126,12 +126,15 @@ export class Simulation {
   readonly #ends: { from: Anchor; to: Anchor }[] = [];
   readonly #pads: { at: Anchor; radius: number }[] = [];
   readonly #head: number;
+  /** Without any muscle force, for the editor's drop test. */
+  readonly #limp: boolean;
   readonly #scratch = { x: 0, y: 0 };
 
   /** The creature must come from parseCreature, which checks all the limits. */
-  constructor(creature: Creature, options: { stepsPerSecond?: number; terrain?: Terrain } = {}) {
+  constructor(creature: Creature, options: { stepsPerSecond?: number; terrain?: Terrain; limp?: boolean } = {}) {
     this.creature = creature;
     this.terrain = options.terrain ?? FLAT_GROUND;
+    this.#limp = options.limp ?? false;
     this.stepSeconds = 1 / (options.stepsPerSecond ?? CONFIG.physics.stepsPerSecond);
 
     this.#head = creature.limbs.findIndex((limb) => limb.id === creature.head);
@@ -144,6 +147,7 @@ export class Simulation {
     this.#world = new RAPIER.World({ x: 0, y: CONFIG.physics.gravity });
     this.#world.timestep = this.stepSeconds;
     this.#world.numSolverIterations = CONFIG.physics.solverIterations;
+    this.#world.numInternalPgsIterations = CONFIG.physics.innerIterations;
 
     this.#world.createCollider(
       groundShape(this.terrain)
@@ -227,26 +231,8 @@ export class Simulation {
       this.#pads.push({ at: anchor(i, limb[pad.end]), radius: footPadRadius(limb.thickness) });
     }
 
-    for (const joint of creature.joints) {
-      const a = indexOf.get(joint.a)!;
-      const b = indexOf.get(joint.b)!;
-      const data = RAPIER.JointData.revolute(
-        { x: joint.at[0] - centres[a]![0], y: joint.at[1] - centres[a]![1] },
-        { x: joint.at[0] - centres[b]![0], y: joint.at[1] - centres[b]![1] },
-      );
-      const made = this.#world.createImpulseJoint(data, this.#bodies[a]!, this.#bodies[b]!, true);
-      made.setContactsEnabled(false);
-      const hinge = made as RevoluteImpulseJoint;
-      hinge.setLimits(joint.min * DEGREES, joint.max * DEGREES);
-      hinge.configureMotorModel(RAPIER.MotorModel.ForceBased);
-      hinge.configureMotorVelocity(0, CONFIG.joint.friction);
-      this.#joints.push({
-        a: anchor(a, joint.at),
-        b: anchor(b, joint.at),
-        invInertia: this.#invInertia[a]! + this.#invInertia[b]!,
-      });
-    }
-
+    // The solver gives the last word to whatever was made last. Joints come after
+    // muscles, so that a strong muscle cannot bend a joint past its stop.
     for (const muscle of creature.muscles) {
       const a = indexOf.get(muscle.a)!;
       const b = indexOf.get(muscle.b)!;
@@ -273,6 +259,26 @@ export class Simulation {
         a: anchor(a, muscle.aAt), b: anchor(b, muscle.bAt),
         motor, restLength, reach: muscleReach(creature, muscle), strength: muscle.strength, stiffness, damping,
         target: 1, targetLength: restLength, force: 0,
+      });
+    }
+
+    for (const joint of creature.joints) {
+      const a = indexOf.get(joint.a)!;
+      const b = indexOf.get(joint.b)!;
+      const data = RAPIER.JointData.revolute(
+        { x: joint.at[0] - centres[a]![0], y: joint.at[1] - centres[a]![1] },
+        { x: joint.at[0] - centres[b]![0], y: joint.at[1] - centres[b]![1] },
+      );
+      const made = this.#world.createImpulseJoint(data, this.#bodies[a]!, this.#bodies[b]!, true);
+      made.setContactsEnabled(false);
+      const hinge = made as RevoluteImpulseJoint;
+      hinge.setLimits(joint.min * DEGREES, joint.max * DEGREES);
+      hinge.configureMotorModel(RAPIER.MotorModel.ForceBased);
+      hinge.configureMotorVelocity(0, CONFIG.joint.friction);
+      this.#joints.push({
+        a: anchor(a, joint.at),
+        b: anchor(b, joint.at),
+        invInertia: this.#invInertia[a]! + this.#invInertia[b]!,
       });
     }
   }
@@ -353,7 +359,7 @@ export class Simulation {
     // is driving. Resisting motion is always allowed at full strength.
     const driving = wanted * speed > 0;
     const fade = driving ? Math.max(0, 1 - Math.abs(speed) / CONFIG.muscle.maxSpeed) : 1;
-    const limit = muscle.strength * fade;
+    const limit = this.#limp ? 0 : muscle.strength * fade;
     muscle.motor.setMotorMaxForce(limit);
     muscle.force = clamp(wanted, -limit, limit);
     this.energy += Math.abs(muscle.force * speed) * this.stepSeconds;

@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "Worm",
+  "look": {"color": 8, "pattern": 1, "eyes": 1, "hat": 0},
   "limbs": [
     { "id": "tail", "from": [-0.7, 0.08], "to": [-0.42, 0.08], "thickness": 0.12 },
     { "id": "back", "from": [-0.42, 0.08], "to": [-0.14, 0.08], "thickness": 0.15 },

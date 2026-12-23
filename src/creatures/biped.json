@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "Biped",
+  "look": {"color": 2, "pattern": 3, "eyes": 0, "hat": 6},
   "head": "head",
   "limbs": [
     { "id": "far thigh", "from": [0, 0.92], "to": [0.04, 0.5], "thickness": 0.12 },

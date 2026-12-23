@@ -12,6 +12,8 @@ export const CONFIG = {
     gravity: -9.81,
     /** Rapier solver passes per step. More is stiffer but slower. */
     solverIterations: 4,
+    /** Cheaper passes inside each of those. They keep joints within their stops. */
+    innerIterations: 4,
   },
 
   ground: {
@@ -149,6 +151,19 @@ export const CONFIG = {
     checkTracks: 3,
     /** At half the physics step a champion must keep this share of its distance. */
     halfStepShare: 0.5,
+    /** Below this distance it is only stumbling, which is not cheating. */
+    halfStepFrom: 5,
+  },
+
+  race: {
+    maxLanes: 8,
+    /** A creature is out after this long without getting any further. */
+    giveUpSeconds: 8,
+    progress: 0.1,
+    /** Head hits closer together than this count as one fall, in seconds. */
+    fallGap: 1.5,
+    /** How long a creature keeps running past the finish line. */
+    runOnSeconds: 2.5,
   },
 
   health: {

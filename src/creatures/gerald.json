@@ -1,0 +1,255 @@
+{
+ "format": 1,
+ "name": "Gerald",
+ "limbs": [
+  {
+   "id": "body",
+   "from": [
+    -0.16,
+    0.56
+   ],
+   "to": [
+    0.08,
+    0.56
+   ],
+   "thickness": 0.2
+  },
+  {
+   "id": "neck",
+   "from": [
+    0.06,
+    0.6
+   ],
+   "to": [
+    0.16,
+    1.2
+   ],
+   "thickness": 0.07
+  },
+  {
+   "id": "enormous head",
+   "from": [
+    0.14,
+    1.32
+   ],
+   "to": [
+    0.34,
+    1.36
+   ],
+   "thickness": 0.34
+  },
+  {
+   "id": "only leg",
+   "from": [
+    -0.06,
+    0.54
+   ],
+   "to": [
+    0,
+    0.3
+   ],
+   "thickness": 0.07
+  },
+  {
+   "id": "only shin",
+   "from": [
+    0,
+    0.3
+   ],
+   "to": [
+    -0.06,
+    0.06
+   ],
+   "thickness": 0.06
+  },
+  {
+   "id": "only foot",
+   "from": [
+    -0.12,
+    0.04
+   ],
+   "to": [
+    0.14,
+    0.04
+   ],
+   "thickness": 0.06
+  },
+  {
+   "id": "tiny arm",
+   "from": [
+    0.08,
+    0.56
+   ],
+   "to": [
+    0.26,
+    0.5
+   ],
+   "thickness": 0.05
+  }
+ ],
+ "joints": [
+  {
+   "a": "body",
+   "b": "neck",
+   "at": [
+    0.06,
+    0.6
+   ],
+   "min": -35,
+   "max": 35
+  },
+  {
+   "a": "neck",
+   "b": "enormous head",
+   "at": [
+    0.16,
+    1.2
+   ],
+   "min": -30,
+   "max": 30
+  },
+  {
+   "a": "body",
+   "b": "only leg",
+   "at": [
+    -0.06,
+    0.54
+   ],
+   "min": -60,
+   "max": 70
+  },
+  {
+   "a": "only leg",
+   "b": "only shin",
+   "at": [
+    0,
+    0.3
+   ],
+   "min": -100,
+   "max": 10
+  },
+  {
+   "a": "only shin",
+   "b": "only foot",
+   "at": [
+    -0.06,
+    0.06
+   ],
+   "min": -35,
+   "max": 35
+  },
+  {
+   "a": "body",
+   "b": "tiny arm",
+   "at": [
+    0.08,
+    0.56
+   ],
+   "min": -90,
+   "max": 90
+  }
+ ],
+ "muscles": [
+  {
+   "id": "neck muscle",
+   "a": "body",
+   "aAt": [
+    -0.14,
+    0.64
+   ],
+   "b": "neck",
+   "bAt": [
+    0.14,
+    0.89
+   ],
+   "strength": 1200
+  },
+  {
+   "id": "enormous head muscle",
+   "a": "neck",
+   "aAt": [
+    0.14,
+    0.9
+   ],
+   "b": "enormous head",
+   "bAt": [
+    0.36,
+    1.23
+   ],
+   "strength": 700
+  },
+  {
+   "id": "only leg muscle",
+   "a": "body",
+   "aAt": [
+    0.06,
+    0.64
+   ],
+   "b": "only leg",
+   "bAt": [
+    -0.04,
+    0.34
+   ],
+   "strength": 1400
+  },
+  {
+   "id": "only shin muscle",
+   "a": "only leg",
+   "aAt": [
+    -0.08,
+    0.49
+   ],
+   "b": "only shin",
+   "bAt": [
+    -0.03,
+    0.1
+   ],
+   "strength": 1400
+  },
+  {
+   "id": "only foot muscle",
+   "a": "only shin",
+   "aAt": [
+    -0.03,
+    0.26
+   ],
+   "b": "only foot",
+   "bAt": [
+    0.14,
+    0.02
+   ],
+   "strength": 1000
+  },
+  {
+   "id": "tiny arm muscle",
+   "a": "body",
+   "aAt": [
+    -0.12,
+    0.64
+   ],
+   "b": "tiny arm",
+   "bAt": [
+    0.2,
+    0.54
+   ],
+   "strength": 100
+  }
+ ],
+ "footPads": [
+  {
+   "limb": "only foot",
+   "end": "from"
+  },
+  {
+   "limb": "only foot",
+   "end": "to"
+  }
+ ],
+ "head": "enormous head",
+ "look": {
+  "color": 5,
+  "pattern": 1,
+  "eyes": 3,
+  "hat": 5
+ }
+}

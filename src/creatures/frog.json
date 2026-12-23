@@ -1,0 +1,357 @@
+{
+ "format": 1,
+ "name": "Frog",
+ "limbs": [
+  {
+   "id": "far arm",
+   "from": [
+    0.08,
+    0.42
+   ],
+   "to": [
+    0.14,
+    0.07
+   ],
+   "thickness": 0.07
+  },
+  {
+   "id": "far thigh",
+   "from": [
+    -0.24,
+    0.34
+   ],
+   "to": [
+    0.04,
+    0.24
+   ],
+   "thickness": 0.12
+  },
+  {
+   "id": "far shin",
+   "from": [
+    0.04,
+    0.24
+   ],
+   "to": [
+    -0.26,
+    0.08
+   ],
+   "thickness": 0.09
+  },
+  {
+   "id": "far foot",
+   "from": [
+    -0.26,
+    0.05
+   ],
+   "to": [
+    0,
+    0.05
+   ],
+   "thickness": 0.07
+  },
+  {
+   "id": "body",
+   "from": [
+    -0.24,
+    0.34
+   ],
+   "to": [
+    0.16,
+    0.44
+   ],
+   "thickness": 0.24
+  },
+  {
+   "id": "head",
+   "from": [
+    0.2,
+    0.46
+   ],
+   "to": [
+    0.36,
+    0.52
+   ],
+   "thickness": 0.2
+  },
+  {
+   "id": "near thigh",
+   "from": [
+    -0.24,
+    0.34
+   ],
+   "to": [
+    0.04,
+    0.24
+   ],
+   "thickness": 0.12
+  },
+  {
+   "id": "near shin",
+   "from": [
+    0.04,
+    0.24
+   ],
+   "to": [
+    -0.26,
+    0.08
+   ],
+   "thickness": 0.09
+  },
+  {
+   "id": "near foot",
+   "from": [
+    -0.26,
+    0.05
+   ],
+   "to": [
+    0,
+    0.05
+   ],
+   "thickness": 0.07
+  },
+  {
+   "id": "near arm",
+   "from": [
+    0.14,
+    0.4
+   ],
+   "to": [
+    0.2,
+    0.05
+   ],
+   "thickness": 0.07
+  }
+ ],
+ "joints": [
+  {
+   "a": "body",
+   "b": "head",
+   "at": [
+    0.2,
+    0.46
+   ],
+   "min": -10,
+   "max": 10
+  },
+  {
+   "a": "body",
+   "b": "near thigh",
+   "at": [
+    -0.24,
+    0.34
+   ],
+   "min": -95,
+   "max": 10
+  },
+  {
+   "a": "near thigh",
+   "b": "near shin",
+   "at": [
+    0.04,
+    0.24
+   ],
+   "min": -10,
+   "max": 110
+  },
+  {
+   "a": "near shin",
+   "b": "near foot",
+   "at": [
+    -0.26,
+    0.06
+   ],
+   "min": -70,
+   "max": 20
+  },
+  {
+   "a": "body",
+   "b": "near arm",
+   "at": [
+    0.14,
+    0.4
+   ],
+   "min": -50,
+   "max": 60
+  },
+  {
+   "a": "body",
+   "b": "far thigh",
+   "at": [
+    -0.24,
+    0.34
+   ],
+   "min": -95,
+   "max": 10
+  },
+  {
+   "a": "far thigh",
+   "b": "far shin",
+   "at": [
+    0.04,
+    0.24
+   ],
+   "min": -10,
+   "max": 110
+  },
+  {
+   "a": "far shin",
+   "b": "far foot",
+   "at": [
+    -0.26,
+    0.06
+   ],
+   "min": -70,
+   "max": 20
+  },
+  {
+   "a": "body",
+   "b": "far arm",
+   "at": [
+    0.08,
+    0.42
+   ],
+   "min": -50,
+   "max": 60
+  }
+ ],
+ "muscles": [
+  {
+   "id": "near thigh muscle",
+   "a": "body",
+   "aAt": [
+    0.03,
+    0.51
+   ],
+   "b": "near thigh",
+   "bAt": [
+    -0.14,
+    0.25
+   ],
+   "strength": 1000
+  },
+  {
+   "id": "near shin muscle",
+   "a": "near thigh",
+   "aAt": [
+    -0.06,
+    0.33
+   ],
+   "b": "near shin",
+   "bAt": [
+    -0.24,
+    0.13
+   ],
+   "strength": 1000
+  },
+  {
+   "id": "near foot muscle",
+   "a": "near shin",
+   "aAt": [
+    -0.01,
+    0.25
+   ],
+   "b": "near foot",
+   "bAt": [
+    -0.14,
+    0.02
+   ],
+   "strength": 600
+  },
+  {
+   "id": "near arm muscle",
+   "a": "body",
+   "aAt": [
+    -0.18,
+    0.45
+   ],
+   "b": "near arm",
+   "bAt": [
+    0.15,
+    0.2
+   ],
+   "strength": 400
+  },
+  {
+   "id": "far thigh muscle",
+   "a": "body",
+   "aAt": [
+    0.03,
+    0.51
+   ],
+   "b": "far thigh",
+   "bAt": [
+    -0.14,
+    0.25
+   ],
+   "strength": 1000
+  },
+  {
+   "id": "far shin muscle",
+   "a": "far thigh",
+   "aAt": [
+    -0.06,
+    0.33
+   ],
+   "b": "far shin",
+   "bAt": [
+    -0.24,
+    0.13
+   ],
+   "strength": 1000
+  },
+  {
+   "id": "far foot muscle",
+   "a": "far shin",
+   "aAt": [
+    -0.01,
+    0.25
+   ],
+   "b": "far foot",
+   "bAt": [
+    -0.14,
+    0.02
+   ],
+   "strength": 600
+  },
+  {
+   "id": "far arm muscle",
+   "a": "body",
+   "aAt": [
+    -0.24,
+    0.46
+   ],
+   "b": "far arm",
+   "bAt": [
+    0.09,
+    0.22
+   ],
+   "strength": 400
+  }
+ ],
+ "footPads": [
+  {
+   "limb": "near foot",
+   "end": "to"
+  },
+  {
+   "limb": "near arm",
+   "end": "to"
+  },
+  {
+   "limb": "far foot",
+   "end": "to"
+  },
+  {
+   "limb": "far arm",
+   "end": "to"
+  }
+ ],
+ "head": "head",
+ "look": {
+  "color": 1,
+  "pattern": 2,
+  "eyes": 0,
+  "hat": 0
+ }
+}
