@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "name": "Dog",
+  "limbs": [
+    { "id": "far back thigh", "from": [-0.42, 0.62], "to": [-0.34, 0.36], "thickness": 0.1 },
+    { "id": "far back shin", "from": [-0.34, 0.36], "to": [-0.42, 0.06], "thickness": 0.07 },
+    { "id": "far front thigh", "from": [0.3, 0.62], "to": [0.24, 0.36], "thickness": 0.1 },
+    { "id": "far front shin", "from": [0.24, 0.36], "to": [0.3, 0.06], "thickness": 0.07 },
+    { "id": "body", "from": [-0.4, 0.65], "to": [0.4, 0.65], "thickness": 0.2 },
+    { "id": "head", "from": [0.4, 0.7], "to": [0.6, 0.86], "thickness": 0.15 },
+    { "id": "near back thigh", "from": [-0.34, 0.62], "to": [-0.26, 0.36], "thickness": 0.1 },
+    { "id": "near back shin", "from": [-0.26, 0.36], "to": [-0.34, 0.06], "thickness": 0.07 },
+    { "id": "near front thigh", "from": [0.38, 0.62], "to": [0.32, 0.36], "thickness": 0.1 },
+    { "id": "near front shin", "from": [0.32, 0.36], "to": [0.38, 0.06], "thickness": 0.07 }
+  ],
+  "joints": [
+    { "a": "body", "b": "head", "at": [0.4, 0.7], "min": -10, "max": 10 },
+    { "a": "body", "b": "far back thigh", "at": [-0.42, 0.62], "min": -50, "max": 50 },
+    { "a": "far back thigh", "b": "far back shin", "at": [-0.34, 0.36], "min": -70, "max": 30 },
+    { "a": "body", "b": "far front thigh", "at": [0.3, 0.62], "min": -50, "max": 50 },
+    { "a": "far front thigh", "b": "far front shin", "at": [0.24, 0.36], "min": -30, "max": 70 },
+    { "a": "body", "b": "near back thigh", "at": [-0.34, 0.62], "min": -50, "max": 50 },
+    { "a": "near back thigh", "b": "near back shin", "at": [-0.26, 0.36], "min": -70, "max": 30 },
+    { "a": "body", "b": "near front thigh", "at": [0.38, 0.62], "min": -50, "max": 50 },
+    { "a": "near front thigh", "b": "near front shin", "at": [0.32, 0.36], "min": -30, "max": 70 }
+  ],
+  "muscles": [
+    { "id": "far back hip", "a": "body", "aAt": [-0.18, 0.6], "b": "far back thigh", "bAt": [-0.34, 0.46], "strength": 700 },
+    { "id": "far back knee", "a": "far back thigh", "aAt": [-0.44, 0.54], "b": "far back shin", "bAt": [-0.42, 0.18], "strength": 700 },
+    { "id": "far front shoulder", "a": "body", "aAt": [0.06, 0.6], "b": "far front thigh", "bAt": [0.23, 0.46], "strength": 700 },
+    { "id": "far front elbow", "a": "far front thigh", "aAt": [0.32, 0.54], "b": "far front shin", "bAt": [0.31, 0.18], "strength": 700 },
+    { "id": "near back hip", "a": "body", "aAt": [-0.1, 0.6], "b": "near back thigh", "bAt": [-0.26, 0.46], "strength": 700 },
+    { "id": "near back knee", "a": "near back thigh", "aAt": [-0.36, 0.54], "b": "near back shin", "bAt": [-0.34, 0.18], "strength": 700 },
+    { "id": "near front shoulder", "a": "body", "aAt": [0.14, 0.6], "b": "near front thigh", "bAt": [0.31, 0.46], "strength": 700 },
+    { "id": "near front elbow", "a": "near front thigh", "aAt": [0.4, 0.54], "b": "near front shin", "bAt": [0.39, 0.18], "strength": 700 }
+  ],
+  "footPads": [
+    { "limb": "far back shin", "end": "to" },
+    { "limb": "far front shin", "end": "to" },
+    { "limb": "near back shin", "end": "to" },
+    { "limb": "near front shin", "end": "to" }
+  ]
+}

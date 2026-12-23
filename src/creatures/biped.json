@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "name": "Biped",
+  "limbs": [
+    { "id": "far thigh", "from": [0, 0.92], "to": [0.04, 0.5], "thickness": 0.12 },
+    { "id": "far shin", "from": [0.04, 0.5], "to": [0, 0.08], "thickness": 0.09 },
+    { "id": "far foot", "from": [-0.05, 0.05], "to": [0.18, 0.05], "thickness": 0.07 },
+    { "id": "torso", "from": [0, 0.94], "to": [0, 1.42], "thickness": 0.2 },
+    { "id": "head", "from": [0, 1.5], "to": [0.03, 1.68], "thickness": 0.18 },
+    { "id": "near thigh", "from": [0, 0.92], "to": [0.04, 0.5], "thickness": 0.12 },
+    { "id": "near shin", "from": [0.04, 0.5], "to": [0, 0.08], "thickness": 0.09 },
+    { "id": "near foot", "from": [-0.05, 0.05], "to": [0.18, 0.05], "thickness": 0.07 }
+  ],
+  "joints": [
+    { "a": "torso", "b": "head", "at": [0, 1.46], "min": -10, "max": 10 },
+    { "a": "torso", "b": "far thigh", "at": [0, 0.92], "min": -40, "max": 90 },
+    { "a": "far thigh", "b": "far shin", "at": [0.04, 0.5], "min": -110, "max": 5 },
+    { "a": "far shin", "b": "far foot", "at": [0, 0.07], "min": -35, "max": 30 },
+    { "a": "torso", "b": "near thigh", "at": [0, 0.92], "min": -40, "max": 90 },
+    { "a": "near thigh", "b": "near shin", "at": [0.04, 0.5], "min": -110, "max": 5 },
+    { "a": "near shin", "b": "near foot", "at": [0, 0.07], "min": -35, "max": 30 }
+  ],
+  "muscles": [
+    { "id": "far hip", "a": "torso", "aAt": [0.1, 1.16], "b": "far thigh", "bAt": [0.08, 0.68], "strength": 1000 },
+    { "id": "far knee", "a": "far thigh", "aAt": [-0.04, 0.78], "b": "far shin", "bAt": [-0.02, 0.32], "strength": 1000 },
+    { "id": "far ankle", "a": "far shin", "aAt": [-0.03, 0.34], "b": "far foot", "bAt": [-0.07, 0.06], "strength": 700 },
+    { "id": "near hip", "a": "torso", "aAt": [0.1, 1.16], "b": "near thigh", "bAt": [0.08, 0.68], "strength": 1000 },
+    { "id": "near knee", "a": "near thigh", "aAt": [-0.04, 0.78], "b": "near shin", "bAt": [-0.02, 0.32], "strength": 1000 },
+    { "id": "near ankle", "a": "near shin", "aAt": [-0.03, 0.34], "b": "near foot", "bAt": [-0.07, 0.06], "strength": 700 }
+  ],
+  "footPads": [
+    { "limb": "far foot", "end": "from" },
+    { "limb": "far foot", "end": "to" },
+    { "limb": "near foot", "end": "from" },
+    { "limb": "near foot", "end": "to" }
+  ]
+}

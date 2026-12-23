@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "name": "Worm",
+  "limbs": [
+    { "id": "tail", "from": [-0.7, 0.08], "to": [-0.42, 0.08], "thickness": 0.12 },
+    { "id": "back", "from": [-0.42, 0.08], "to": [-0.14, 0.08], "thickness": 0.15 },
+    { "id": "middle", "from": [-0.14, 0.08], "to": [0.14, 0.08], "thickness": 0.16 },
+    { "id": "front", "from": [0.14, 0.08], "to": [0.42, 0.08], "thickness": 0.15 },
+    { "id": "head", "from": [0.42, 0.08], "to": [0.7, 0.08], "thickness": 0.14 }
+  ],
+  "joints": [
+    { "a": "tail", "b": "back", "at": [-0.42, 0.08], "min": -70, "max": 70 },
+    { "a": "back", "b": "middle", "at": [-0.14, 0.08], "min": -70, "max": 70 },
+    { "a": "middle", "b": "front", "at": [0.14, 0.08], "min": -70, "max": 70 },
+    { "a": "front", "b": "head", "at": [0.42, 0.08], "min": -70, "max": 70 }
+  ],
+  "muscles": [
+    { "id": "tail muscle", "a": "tail", "aAt": [-0.56, 0.14], "b": "back", "bAt": [-0.28, 0.155], "strength": 900 },
+    { "id": "back muscle", "a": "back", "aAt": [-0.28, 0.155], "b": "middle", "bAt": [0, 0.16], "strength": 900 },
+    { "id": "front muscle", "a": "middle", "aAt": [0, 0.16], "b": "front", "bAt": [0.28, 0.155], "strength": 900 },
+    { "id": "head muscle", "a": "front", "aAt": [0.28, 0.155], "b": "head", "bAt": [0.56, 0.15], "strength": 900 }
+  ],
+  "footPads": [
+    { "limb": "tail", "end": "from" },
+    { "limb": "head", "end": "to" }
+  ]
+}
