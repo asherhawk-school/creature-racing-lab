@@ -50,7 +50,7 @@ Fine print:
 ### Stage 7: Tournaments and sharing
 | "Done when" | Result | Check |
 |---|---|---|
-| A code races identically on another computer | The same codes raced identically in Chrome's engine, in Safari's engine, and in the Intel version of Safari's engine (emulated). **Not yet tried on a second computer** | `tests/code.test.ts` |
+| A code races identically on another computer | The same codes raced identically in Chrome's engine, in Safari's engine, and in the Intel version of Safari's engine (emulated). On a second computer (GitHub's, with Linux and a different kind of processor), the recorded physics of all six starters and the ground of every course match exactly. **A shared code has not been raced on a friend's computer yet** | `tests/code.test.ts` |
 | Random or edited codes never crash the game | 40,000 bad codes, including ones with a repaired checksum | `tests/code.test.ts` |
 
 Codes are 693 to 1,245 characters for the six starters.
