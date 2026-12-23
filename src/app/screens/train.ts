@@ -217,7 +217,9 @@ export class TrainScreen implements Screen {
         if (this.#testing === key) this.#courses.update(results, level);
       }));
     } catch {
-      return; // The workers were restarted. The next visit tests again.
+      // The workers were restarted. The next visit tests again.
+      if (this.#testing === key) this.#testing = '';
+      return;
     }
     if (this.#testing !== key) return;
     this.#testing = '';

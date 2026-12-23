@@ -1,5 +1,6 @@
 import { COURSES, LEVELS } from '../../core/courses.ts';
 import type { Level } from '../../core/courses.ts';
+import type { Creature } from '../../core/creature.ts';
 import { champion, nextRace, recordResult, standings, startKnockout, startLeague } from '../../core/cup.ts';
 import type { Cup } from '../../core/cup.ts';
 import type { RaceSummary } from '../../core/race.ts';
@@ -11,7 +12,7 @@ import { LEVEL_NAMES, RaceView } from '../raceView.ts';
 import { petRacer, rivalRacer } from '../racer.ts';
 import type { Racer } from '../racer.ts';
 import { records } from '../records.ts';
-import { RIVALS, SKILLS } from '../rivals.ts';
+import { RIVALS, SKILLS, rivalCreature } from '../rivals.ts';
 import type { Skill } from '../rivals.ts';
 import { go } from '../screen.ts';
 import type { Screen } from '../screen.ts';
@@ -181,6 +182,7 @@ export class CupsScreen implements Screen {
     const { cup, entrants } = playing;
     const next = nextRace(cup);
     const winner = champion(cup);
+    const trophyBody = winner !== null && this.#creature(playing, winner);
     const name = (n: number) => entrants[n]!.name;
     const isMine = (n: number) => entrants[n]!.petId !== undefined;
     const race = next === null ? null : cup.races[next]!;
@@ -198,7 +200,7 @@ export class CupsScreen implements Screen {
           this.#draw();
         }, { class: winner === null ? 'quiet' : 'primary' })),
       this.#message && h('p', { class: 'errors', attrs: { role: 'alert' } }, this.#message),
-      winner !== null && h('div', { class: 'trophy' }, thumbnail(this.#creature(playing, winner), 150, 100),
+      winner !== null && h('div', { class: 'trophy' }, trophyBody && thumbnail(trophyBody, 150, 100),
         h('div', {}, h('h2', {}, `${name(winner)} wins the ${cup.kind}!`),
           h('p', { class: 'hint' }, isMine(winner) ? 'The trophy is on your records page.' : 'Train a little more, and try again.'))),
       race && next !== null && h('section', { class: 'next' },
@@ -211,9 +213,10 @@ export class CupsScreen implements Screen {
       cup.kind === 'league' ? this.#table(playing) : this.#bracket(playing));
   }
 
-  #creature(playing: Playing, n: number) {
+  /** Undefined for one of the player's creatures that has been deleted since. */
+  #creature(playing: Playing, n: number): Creature | undefined {
     const { petId, name } = playing.entrants[n]!;
-    return petId ? lab.get(petId)?.creature ?? lab.pets[0]!.creature : rivalRacer(RIVALS.find((r) => r.name === name)!, 'flat', 'easy').creature;
+    return petId ? lab.get(petId)?.creature : rivalCreature(RIVALS.find((r) => r.name === name)!);
   }
 
   #table({ cup, entrants }: Playing): HTMLElement {

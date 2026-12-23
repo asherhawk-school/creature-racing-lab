@@ -211,7 +211,7 @@ export class RaceView {
       }
     });
     if (race.stepCount % TAPE_EVERY === 0) this.#record();
-    if (race.stepCount % 12 === 0) {
+    if (race.stepCount % 12 === 0 && this.#phase === 'racing') {
       const remark = this.#commentator!.watch(race);
       if (remark) this.#comment.textContent = remark;
     }

@@ -197,8 +197,8 @@ summary { cursor: pointer; font-size: 14px; color: var(--muted); }
 .pick[aria-pressed='true'] { border-color: var(--accent); background: #e9f3ec; font-weight: 600; }
 .race-view { height: 100%; min-height: 0; }
 .big { position: absolute; z-index: 1; inset: 18% 0 auto; text-align: center; font-size: clamp(56px, 12vw, 130px); font-weight: 800; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; pointer-events: none; }
-.big.small { inset: 58px 0 auto; font-size: 24px; -webkit-text-stroke-width: 4px; }
-.comment { position: absolute; z-index: 1; left: 50%; bottom: 5px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 5px 16px; border-radius: 10px; background: rgb(35 48 47 / 0.88); color: #fff; font-size: 16px; text-align: center; }
+.big.small { inset: 12px 18px auto auto; font-size: 20px; -webkit-text-stroke-width: 4px; }
+.comment { position: absolute; z-index: 1; left: 50%; top: 46px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 5px 16px; border-radius: 10px; background: rgb(35 48 47 / 0.88); color: #fff; font-size: 16px; text-align: center; }
 .comment:empty { display: none; }
 .board-head { display: flex; justify-content: space-between; align-items: baseline; }
 .clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }

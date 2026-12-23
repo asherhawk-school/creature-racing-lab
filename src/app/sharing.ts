@@ -32,6 +32,7 @@ export function addFromCode(onAdded: (pet: Pet) => void): void {
   const add = button('Add to my creatures', async () => {
     const decoded = decodeCreature(field.value);
     if (!decoded.ok) return;
+    add.disabled = true; // A double click must not add it twice.
     const creature = { ...decoded.creature, name: lab.freeName(decoded.creature.name) };
     const pet = await lab.add(creature, decoded.genes);
     play('improve');

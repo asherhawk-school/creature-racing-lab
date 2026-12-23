@@ -107,6 +107,8 @@ export class RaceScreen implements Screen {
     if (!summary) return;
     tutorial.raceDone();
     const better = await records.add(event, racers, summary);
-    if (better.length > 0) this.#view.note(`New personal best for ${better.map((i) => racers[i]!.name).join(' and ')}!`);
+    const names = better.map((i) => racers[i]!.name);
+    if (names.length > 3) this.#view.note(`${names.length} new personal bests!`);
+    else if (names.length > 0) this.#view.note(`New personal best for ${new Intl.ListFormat('en').format(names)}!`);
   }
 }
