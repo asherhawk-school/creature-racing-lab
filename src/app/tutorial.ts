@@ -33,7 +33,7 @@ class Tutorial {
       text: 'Each generation is 64 slightly different brains. The best ones shape the next generation. Watch it go from flopping to walking. This takes a minute or two.',
       done: () => (session.training?.champion.distance ?? 0) >= READY,
     },
-    { text: 'It can move! Press "Race it" below to enter your first race. Training stops by itself.', done: () => page() === 'race' },
+    { text: 'It can move! Press "Race it" to enter your first race. Training stops by itself.', done: () => page() === 'race' },
     { text: 'Your dog is already picked. Press "Start the race" and cheer.', done: () => this.#raced },
     { text: 'That was your first race. To win more, train longer, try other courses, or build a creature of your own.', done: () => false },
   ];
@@ -50,7 +50,8 @@ class Tutorial {
   start(): void {
     const dog = lab.pets.find((p) => p.creature.name === 'Dog') ?? lab.pets[0];
     if (!dog) return go('build');
-    this.dismiss();
+    // Remembered as done only at the end, so a reload halfway offers it again.
+    this.offered = false;
     this.#petId = dog.id;
     this.#raced = false;
     this.#step = 0;
@@ -69,7 +70,10 @@ class Tutorial {
     const step = this.#steps[this.#step];
     if (!step?.done()) return;
     this.#step++;
-    if (this.#step >= this.#steps.length - 1) clearInterval(this.#timer);
+    if (this.#step >= this.#steps.length - 1) {
+      clearInterval(this.#timer);
+      this.dismiss();
+    }
     this.#draw();
   }
 
@@ -89,6 +93,7 @@ class Tutorial {
 
   #end(): void {
     clearInterval(this.#timer);
+    this.dismiss();
     this.#step = -1;
     this.element.hidden = true;
   }

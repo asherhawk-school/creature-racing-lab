@@ -53,6 +53,15 @@ export function raceTimeLimit(course: CourseId, level: Level): number {
   return CONFIG.course.baseSeconds + raceLength(course, level) * CONFIG.course.secondsPerMetre;
 }
 
+/**
+ * Average speed over a whole course. A creature that did not finish gets its
+ * distance over the full time limit, so a quick start that ends in a ditch
+ * does not look good.
+ */
+export function courseSpeed(course: CourseId, level: Level, { time, distance }: { time: number | null; distance: number }): number {
+  return time !== null ? raceLength(course, level) / time : distance / raceTimeLimit(course, level);
+}
+
 /** Room before the start line and after the longest course, in metres. */
 const RUN_IN = 60;
 const RUN_OUT = 60;

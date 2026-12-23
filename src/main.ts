@@ -22,7 +22,7 @@ const nav = h('nav', { attrs: { 'aria-label': 'Main' } }, ...links.values());
 const sound = button('', () => { setMuted(!isMuted()); showSound(); }, { class: 'quiet sound' });
 const showSound = () => { sound.textContent = isMuted() ? 'Sound is off' : 'Sound is on'; };
 showSound();
-root.replaceChildren(h('header', { class: 'top' }, h('a', { class: 'brand', href: '#home' }, 'Creature racing lab'), nav, sound), stage, tutorial.element);
+root.replaceChildren(h('header', { class: 'top' }, h('a', { class: 'brand', href: '#home' }, 'Creature racing lab'), nav, sound), tutorial.element, stage);
 
 await Promise.all([initPhysics(), lab.load(), records.load(), tutorial.load()]);
 

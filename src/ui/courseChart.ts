@@ -1,19 +1,10 @@
 import { COURSES, COURSE_IDS } from '../core/courses.ts';
 import type { CourseId, Level } from '../core/courses.ts';
-import { raceLength, raceTimeLimit } from '../core/courses.ts';
+import { courseSpeed, raceLength } from '../core/courses.ts';
 import type { RaceResult } from '../core/race.ts';
 import { h } from './dom.ts';
 
 export type Report = Partial<Record<CourseId, RaceResult>>;
-
-/**
- * Average speed over a whole course. A creature that did not finish gets its
- * distance over the full time limit, so a quick start that ends in a ditch
- * does not look good.
- */
-export function courseSpeed(course: CourseId, level: Level, { time, distance }: RaceResult): number {
-  return time !== null ? raceLength(course, level) / time : distance / raceTimeLimit(course, level);
-}
 
 /** Bars that show how good one creature is at each course. */
 export class CourseChart {

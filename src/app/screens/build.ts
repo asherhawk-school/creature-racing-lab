@@ -223,15 +223,13 @@ export class BuildScreen implements Screen {
     let pet = this.#petId ? lab.get(this.#petId) : undefined;
     if (pet) {
       if (session.running && session.petId === pet.id) await session.pause();
-      const shape = (c: Creature) => JSON.stringify([c.joints.map((j) => [j.a, j.b]), c.muscles.map((m) => [m.a, m.b]), c.footPads]);
-      // The old brain still fits if nothing was added or removed. It then has a
-      // head start on the new body. Otherwise it has to learn from nothing.
-      if (shape(pet.creature) !== shape(creature)) {
+      if (!sameParts(pet.creature, creature)) {
         pet.genes = null;
         pet.generations = 0;
         pet.trainedOn = null;
       }
       pet.creature = creature;
+      pet.report = undefined; // It may do better or worse on the courses now.
       await lab.save(pet);
     } else {
       pet = await lab.add({ ...creature, name: lab.freeName(creature.name) });
@@ -291,7 +289,11 @@ export class BuildScreen implements Screen {
   }
 
   #showProblems(errors: string[]): void {
-    const warnings = errors.length === 0 ? creatureWarnings(this.#c) : [];
+    const warnings: ReturnType<typeof creatureWarnings> = errors.length === 0 ? creatureWarnings(this.#c) : [];
+    const pet = this.#petId ? lab.get(this.#petId) : undefined;
+    if (errors.length === 0 && pet?.genes && !sameParts(pet.creature, this.#c)) {
+      warnings.unshift({ text: 'The body has new or missing parts, so its brain will not fit. If you save, it has to learn from nothing. Undo to keep the brain.' });
+    }
     this.#problems.replaceChildren(
       errors.length > 0 && h('div', { class: 'errors' }, h('strong', {}, 'Fix this first'), h('ul', {}, ...errors.slice(0, 5).map((e) => h('li', {}, e)))) || '',
       warnings.length > 0 && h('div', { class: 'warnings' }, h('strong', {}, 'Worth a look'), h('ul', {}, ...warnings.slice(0, 5).map((w) =>
@@ -681,4 +683,13 @@ export class BuildScreen implements Screen {
       painter.line(this.#x(drag.aAt[0]), this.#y(drag.aAt[1]), this.#x(drag.to[0]), this.#y(drag.to[1]), 6, 0xc8402f, 0.7);
     }
   }
+}
+
+/**
+ * An old brain still fits if no part was added or removed. It then has a head
+ * start on the new body. Otherwise the creature has to learn from nothing.
+ */
+function sameParts(a: Creature, b: Creature): boolean {
+  const parts = (c: Creature) => JSON.stringify([c.joints.map((j) => [j.a, j.b]), c.muscles.map((m) => [m.a, m.b]), c.footPads]);
+  return parts(a) === parts(b);
 }
