@@ -42,6 +42,7 @@ export interface Training {
   subject: Subject;
   level: Level;
   seed: number;
+  population: number;
   cma: CmaState;
   difficulty: number;
   attempts: number;
@@ -52,7 +53,12 @@ export interface Training {
   milestones: Champion[];
   history: GenerationRecord[];
   cheaters: Cheater[];
+  /** The best attempt of a few early generations, to look back at. */
+  snapshots: { generation: number; genes: Genes }[];
 }
+
+/** Generations to remember for the side-by-side replay. */
+export const SNAPSHOT_GENERATIONS = [1, 10, 50];
 
 const MAX_CHEATERS = 5;
 
@@ -62,6 +68,8 @@ export interface TrainingOptions {
   seed?: number;
   /** Start from this brain instead of from nothing. */
   from?: Genes;
+  /** Brains per generation. Only tests change this. */
+  population?: number;
 }
 
 export function startTraining(creature: Creature, options: TrainingOptions = {}): Training {
@@ -75,6 +83,7 @@ export function startTraining(creature: Creature, options: TrainingOptions = {})
     subject: options.subject ?? 'flat',
     level: options.level ?? 'race',
     seed,
+    population: options.population ?? L.population,
     cma: startCma(size, from ? L.nextStep : L.firstStep, seed * 104729 + 1, from),
     difficulty: from ? L.nextDifficulty : 0,
     attempts: 0,
@@ -83,6 +92,7 @@ export function startTraining(creature: Creature, options: TrainingOptions = {})
     milestones: [],
     history: [],
     cheaters: [],
+    snapshots: [],
   };
 }
 
@@ -123,7 +133,7 @@ export async function runGeneration(training: Training, run: RunJobs): Promise<G
     roughness: L.roughness * nextRandom(cma),
   }));
 
-  const weights = askCma(cma, L.population);
+  const weights = askCma(cma, training.population);
   const genes = weights.map(toGenes);
   const jobs: Job[] = genes.flatMap((g) => tracks.map((track) => ({ genes: g, track, seconds, uprightBonus })));
   const results = await run(creature, jobs);
@@ -134,6 +144,9 @@ export async function runGeneration(training: Training, run: RunJobs): Promise<G
   training.attempts += jobs.length;
 
   const winner = scores.indexOf(Math.max(...scores));
+  if (SNAPSHOT_GENERATIONS.includes(cma.generation)) {
+    training.snapshots.push({ generation: cma.generation, genes: genes[winner]! });
+  }
   await updateChampion(training, run, [genes[winner]!, toGenes(cma.mean)]);
 
   const sorted = distances.toSorted((a, b) => a - b);
@@ -158,6 +171,12 @@ async function updateChampion(training: Training, run: RunJobs, candidates: Gene
     tracks.map((track) => ({ genes, track, seconds, uprightBonus: 0, ...(stepsPerSecond && { stepsPerSecond }) }));
   const distance = (results: AttemptResult[]) => average(results.map((r) => r.distance));
 
+  // A brain that was already trained has to be measured before others can beat it.
+  if (training.history.length === 0 && training.champion.genes.some((g) => g !== 0)) {
+    training.champion.distance = Math.max(0, distance(await run(creature, jobsFor(training.champion.genes))));
+    training.milestones.push(training.champion);
+  }
+
   const results = await run(creature, candidates.flatMap((g) => jobsFor(g)));
   training.attempts += results.length;
   const ranked = candidates
@@ -167,10 +186,11 @@ async function updateChampion(training: Training, run: RunJobs, candidates: Gene
   for (const { genes, distance: far } of ranked) {
     if (far <= training.champion.distance) return;
     // A gait that only works at one physics step size is using a bug.
-    const half = await run(creature, jobsFor(genes, CONFIG.physics.stepsPerSecond * 2));
+    const half = far > CONFIG.learning.halfStepFrom
+      ? await run(creature, jobsFor(genes, CONFIG.physics.stepsPerSecond * 2)) : [];
     training.attempts += half.length;
-    const honest = distance(half);
-    if (far > 1 && honest < far * CONFIG.learning.halfStepShare) {
+    const honest = half.length > 0 ? distance(half) : far;
+    if (honest < far * CONFIG.learning.halfStepShare) {
       training.cheaters.push({ genes, generation: cma.generation, distance: far, honest });
       training.cheaters.sort((a, b) => b.distance - b.honest - (a.distance - a.honest));
       training.cheaters.length = Math.min(training.cheaters.length, MAX_CHEATERS);

@@ -9,36 +9,6 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main id="stage" aria-label="Side view of the creature">
-      <p id="status"></p>
-    </main>
-    <aside id="panel">
-      <header>
-        <h1>Creature racing lab</h1>
-        <p id="summary"></p>
-      </header>
-
-      <section aria-label="Creature">
-        <div id="creatures" class="choices" role="group" aria-label="Choose a creature"></div>
-        <label class="file">
-          Load a creature file
-          <input id="file" type="file" accept=".json,application/json" />
-        </label>
-        <div id="errors" role="alert" hidden></div>
-      </section>
-
-      <section aria-label="Simulation" class="buttons">
-        <button id="pause" type="button">Pause</button>
-        <button id="reset" type="button">Start over</button>
-        <button id="random" type="button" aria-pressed="false">Random muscles</button>
-        <button id="relax" type="button">Rest muscles</button>
-      </section>
-
-      <section aria-labelledby="muscles-title">
-        <h2 id="muscles-title">Muscles</h2>
-        <p class="hint">Left squeezes to 60% of resting length. Right stretches to 130%.</p>
-        <div id="muscles"></div>
-      </section>
-    </aside>
+    <div id="app"><p class="loading">Waking up the creatures…</p></div>
   </body>
 </html>
