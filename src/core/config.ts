@@ -148,8 +148,14 @@ export const CONFIG = {
     /** Smaller first step, and first difficulty, when a trained brain learns more. */
     nextStep: 0.15,
     nextDifficulty: 0.2,
-    /** The ground gets harder once the middle attempt gets this far, in metres. */
-    readyDistance: 5,
+    /**
+     * The ground gets harder once the middle attempt gets this share of the
+     * furthest it has ever been, within these limits in metres. Below half of
+     * that the ground gets easier again, or there would be nothing to learn from.
+     */
+    readyShare: 0.6,
+    minReady: 4,
+    maxReady: 10,
     difficultyStep: 0.03,
     /** Random bumps added to training ground, in metres. */
     roughness: 0.015,

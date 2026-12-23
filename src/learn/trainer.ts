@@ -157,7 +157,7 @@ export async function runGeneration(training: Training, run: RunJobs): Promise<G
     difficulty: training.difficulty,
   };
   training.history.push(record);
-  raiseDifficulty(training, record);
+  adjustDifficulty(training, record);
   training.seconds += (performance.now() - started) / 1000;
   return record;
 }
@@ -205,10 +205,12 @@ async function updateChampion(training: Training, run: RunJobs, candidates: Gene
   }
 }
 
-/** Makes the ground harder once enough of the population copes with it. */
-function raiseDifficulty(training: Training, record: GenerationRecord): void {
-  const goal = LEVEL_DIFFICULTY[training.level];
-  if (training.subject !== 'flat' && record.middle >= CONFIG.learning.readyDistance) {
-    training.difficulty = Math.min(goal, training.difficulty + CONFIG.learning.difficultyStep);
-  }
+/** Makes the ground harder once most of them cope with it, and easier when they do not. */
+function adjustDifficulty(training: Training, { middle }: GenerationRecord): void {
+  if (training.subject === 'flat') return;
+  const L = CONFIG.learning;
+  const furthest = Math.max(...training.history.map((record) => record.middle));
+  const ready = Math.min(L.maxReady, Math.max(L.minReady, furthest * L.readyShare));
+  const change = middle >= ready ? L.difficultyStep : middle < ready / 2 ? -L.difficultyStep : 0;
+  training.difficulty = Math.max(0, Math.min(LEVEL_DIFFICULTY[training.level], training.difficulty + change));
 }

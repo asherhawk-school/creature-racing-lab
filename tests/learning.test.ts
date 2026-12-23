@@ -106,3 +106,36 @@ describe('training', () => {
     expect(next.milestones[0]!.generation).toBe(0);
   });
 });
+
+describe('training ground', () => {
+  /** Runs generations in which every attempt goes the same distance. */
+  const after = async (subject: 'hills' | 'flat', distances: number[]) => {
+    const training = startTraining(CREATURES[0]!, { subject, population: 4 });
+    const seen: number[] = [];
+    for (const distance of distances) {
+      await runGeneration(training, async (_, jobs) => jobs.map(() => ({ score: distance, distance, seconds: 10, ending: 'time' as const })));
+      seen.push(training.difficulty);
+    }
+    return seen;
+  };
+
+  test('gets harder while the creature copes, up to the race level', async () => {
+    const seen = await after('hills', Array.from({ length: 40 }, () => 12));
+    expect(seen[0]).toBeGreaterThan(0);
+    expect(seen.at(-1)).toBe(0.7);
+  });
+
+  test('gets easier again when it is too hard to learn from', async () => {
+    const seen = await after('hills', [...Array.from({ length: 10 }, () => 12), 2, 2, 2]);
+    expect(seen.at(-1)).toBeLessThan(seen[9]!);
+  });
+
+  test('gives a slow creature a goal it can reach', async () => {
+    // A worm that manages 6 m at best has done well with 4.5 m.
+    expect((await after('hills', [6, 4.5, 4.5]))[2]).toBeGreaterThan((await after('hills', [6, 4.5, 3]))[2]!);
+  });
+
+  test('stays flat on the flat course', async () => {
+    expect(await after('flat', [20, 20])).toEqual([0, 0]);
+  });
+});
