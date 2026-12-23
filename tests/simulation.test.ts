@@ -129,7 +129,7 @@ describe('joints', () => {
       }
       sim.free();
       expect(worst, `${creature.name} right after a slam`).toBeLessThan(1.5 * oneStep);
-      expect(worstSettled, `${creature.name} half a second later`).toBeLessThan(6);
+      expect(worstSettled, `${creature.name} half a second later`).toBeLessThan(oneStep);
     }
   });
 

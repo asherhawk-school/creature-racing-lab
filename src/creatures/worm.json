@@ -15,10 +15,10 @@
     { "a": "front", "b": "head", "at": [0.42, 0.08], "min": -70, "max": 70 }
   ],
   "muscles": [
-    { "id": "tail muscle", "a": "tail", "aAt": [-0.56, 0.14], "b": "back", "bAt": [-0.28, 0.155], "strength": 900 },
-    { "id": "back muscle", "a": "back", "aAt": [-0.28, 0.155], "b": "middle", "bAt": [0, 0.16], "strength": 900 },
-    { "id": "front muscle", "a": "middle", "aAt": [0, 0.16], "b": "front", "bAt": [0.28, 0.155], "strength": 900 },
-    { "id": "head muscle", "a": "front", "aAt": [0.28, 0.155], "b": "head", "bAt": [0.56, 0.15], "strength": 900 }
+    { "id": "tail muscle", "a": "tail", "aAt": [-0.56, 0.14], "b": "back", "bAt": [-0.28, 0.15], "strength": 900 },
+    { "id": "back muscle", "a": "back", "aAt": [-0.28, 0.15], "b": "middle", "bAt": [0, 0.16], "strength": 900 },
+    { "id": "front muscle", "a": "middle", "aAt": [0, 0.16], "b": "front", "bAt": [0.28, 0.15], "strength": 900 },
+    { "id": "head muscle", "a": "front", "aAt": [0.28, 0.15], "b": "head", "bAt": [0.56, 0.15], "strength": 900 }
   ],
   "footPads": [
     { "limb": "tail", "end": "from" },

@@ -84,6 +84,73 @@ export const CONFIG = {
     clearance: 0.02,
   },
 
+  course: {
+    /** Level ground after the start line, in metres. */
+    startPlatform: 1.5,
+    /** Distance between ground corners on hills and bumps. */
+    spacing: 0.5,
+    /** Sizes at full difficulty, in metres. A normal race uses 70% of these. */
+    hillHeight: 0.6,
+    stairRise: 0.17,
+    stairRun: 0.5,
+    hurdleHeight: 0.28,
+    hurdleWidth: 0.12,
+    hurdleGap: 5,
+    hardFlatBumps: 0.04,
+    /** Grip on ice at difficulty 0, 0.1, 0.2 and so on, up to 1. A race uses 0.7. */
+    iceGrip: [1, 0.7, 0.5, 0.35, 0.25, 0.2, 0.15, 0.1, 0.09, 0.08, 0.07],
+    /** A race is called off after this many seconds, plus some per metre. */
+    baseSeconds: 20,
+    secondsPerMetre: 1,
+  },
+
+  brain: {
+    hidden: 16,
+    /** Weights are stored as one byte each, from -maxWeight to maxWeight. */
+    maxWeight: 3,
+    /** Range of the built-in clock, in beats per second. */
+    minClock: 0.5,
+    maxClock: 3.5,
+    /** How far ahead of the body it sees the ground, in metres. */
+    lookAhead: [0.25, 0.5, 0.9, 1.4, 2.0],
+    /** Divides each sense so that normal values are around 1. */
+    scale: { jointSpeed: 10, height: 0.5, speed: 3, ground: 0.3 },
+  },
+
+  attempt: {
+    seconds: 10,
+    /** Stop when it makes no progress for this long, in seconds. */
+    stuckSeconds: 3,
+    /** Progress smaller than this does not count, in metres. */
+    stuckDistance: 0.25,
+    /** Points for staying upright the whole time, before the bonus fades. */
+    uprightBonus: 3,
+    /** Generations until the upright bonus is gone. */
+    uprightFade: 40,
+    /** Points lost per unit of (energy used / body weight lifted one metre). */
+    energyCost: 0.03,
+    /** The body counts as upright within this tilt, in radians. */
+    uprightTilt: 0.7,
+  },
+
+  learning: {
+    population: 64,
+    /** First step size of the search, in weight units. */
+    firstStep: 0.5,
+    /** Smaller first step, and first difficulty, when a trained brain learns more. */
+    nextStep: 0.15,
+    nextDifficulty: 0.2,
+    /** The ground gets harder once the middle attempt gets this far, in metres. */
+    readyDistance: 5,
+    difficultyStep: 0.03,
+    /** Random bumps added to training ground, in metres. */
+    roughness: 0.015,
+    /** Tracks used to check a new champion. */
+    checkTracks: 3,
+    /** At half the physics step a champion must keep this share of its distance. */
+    halfStepShare: 0.5,
+  },
+
   health: {
     /** A joint pulled further apart than this counts as broken, in metres. */
     maxJointGap: 0.05,

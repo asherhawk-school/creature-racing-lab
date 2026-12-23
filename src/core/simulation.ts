@@ -1,9 +1,13 @@
 import RAPIER from '@dimforge/rapier2d-deterministic-compat';
-import type { PrismaticImpulseJoint, RevoluteImpulseJoint, RigidBody, World } from '@dimforge/rapier2d-deterministic-compat';
+import type {
+  ColliderDesc, PrismaticImpulseJoint, RevoluteImpulseJoint, RigidBody, Shape, World,
+} from '@dimforge/rapier2d-deterministic-compat';
 import { CONFIG } from './config.ts';
 import { PI, atan2, clamp, cos, length, sin, wrapAngle } from './dmath.ts';
 import { limbLength, limbWeight, muscleRestLength } from './creature.ts';
 import type { Creature, Joint, Muscle, Point } from './creature.ts';
+import { FLAT_GROUND, groundHeight } from './terrain.ts';
+import type { Terrain } from './terrain.ts';
 
 let ready: Promise<void> | null = null;
 
@@ -20,6 +24,12 @@ const STRIDE = 8;
 const X = 0, Y = 1, ANGLE = 2, VX = 3, VY = 4, SPIN = 5, SIN = 6, COS = 7;
 
 const DEGREES = PI / 180;
+
+/** A foot this close to the ground counts as touching it, in metres. */
+const TOUCH_MARGIN = 0.015;
+
+/** How deep the ground goes below its lowest corner, in metres. */
+const GROUND_DEPTH = 3;
 
 /** Creature parts touch the ground but not each other. */
 const GROUND_GROUPS = 0x0001_0002;
@@ -93,15 +103,18 @@ export interface Health {
 }
 
 /**
- * One creature on flat ground, with no graphics.
+ * One creature on its own piece of ground, with no graphics.
  *
  * The same creature and the same setMuscle calls always give the same result,
  * bit for bit. To keep that true, use dmath.ts here, never Math.sin and friends.
  */
 export class Simulation {
   readonly creature: Creature;
+  readonly terrain: Terrain;
   readonly stepSeconds: number;
   stepCount = 0;
+  /** Work done by all muscles so far, in joules. */
+  energy = 0;
 
   readonly #world: World;
   readonly #bodies: RigidBody[] = [];
@@ -111,12 +124,17 @@ export class Simulation {
   readonly #invMass: Float64Array;
   readonly #invInertia: Float64Array;
   readonly #ends: { from: Anchor; to: Anchor }[] = [];
+  readonly #pads: { at: Anchor; radius: number }[] = [];
+  readonly #head: number;
   readonly #scratch = { x: 0, y: 0 };
 
   /** The creature must come from parseCreature, which checks all the limits. */
-  constructor(creature: Creature, options: { stepsPerSecond?: number } = {}) {
+  constructor(creature: Creature, options: { stepsPerSecond?: number; terrain?: Terrain } = {}) {
     this.creature = creature;
+    this.terrain = options.terrain ?? FLAT_GROUND;
     this.stepSeconds = 1 / (options.stepsPerSecond ?? CONFIG.physics.stepsPerSecond);
+
+    this.#head = creature.limbs.findIndex((limb) => limb.id === creature.head);
 
     const count = creature.limbs.length;
     this.#state = new Float64Array(count * STRIDE);
@@ -128,8 +146,8 @@ export class Simulation {
     this.#world.numSolverIterations = CONFIG.physics.solverIterations;
 
     this.#world.createCollider(
-      RAPIER.ColliderDesc.halfspace({ x: 0, y: 1 })
-        .setFriction(CONFIG.ground.friction)
+      groundShape(this.terrain)
+        .setFriction(this.terrain.friction)
         .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Multiply)
         .setCollisionGroups(GROUND_GROUPS),
     );
@@ -140,7 +158,9 @@ export class Simulation {
 
   #build(): void {
     const { creature } = this;
-    const lift = CONFIG.spawn.clearance - lowestPoint(creature);
+    // Start with the front of the creature on the start line, x = 0.
+    const shift = -frontPoint(creature);
+    const lift = CONFIG.spawn.clearance - lowestPoint(creature) + groundHeight(this.terrain, 0);
     const indexOf = new Map(creature.limbs.map((limb, i) => [limb.id, i]));
     const centres: Point[] = [];
 
@@ -152,7 +172,7 @@ export class Simulation {
       // Bodies start at angle zero in the drawn pose, so a joint's angle is
       // simply the difference between its two limbs' angles.
       const body = this.#world.createRigidBody(
-        RAPIER.RigidBodyDesc.dynamic().setTranslation(cx, cy + lift).setCanSleep(false),
+        RAPIER.RigidBodyDesc.dynamic().setTranslation(cx + shift, cy + lift).setCanSleep(false),
       );
       // Rapier capsules stand upright, so turn them to follow the limb.
       const angle = atan2(limb.to[1] - limb.from[1], limb.to[0] - limb.from[0]) - PI / 2;
@@ -199,6 +219,12 @@ export class Simulation {
 
     for (const [i, limb] of creature.limbs.entries()) {
       this.#ends.push({ from: anchor(i, limb.from), to: anchor(i, limb.to) });
+    }
+
+    for (const pad of creature.footPads) {
+      const i = indexOf.get(pad.limb)!;
+      const limb = creature.limbs[i]!;
+      this.#pads.push({ at: anchor(i, limb[pad.end]), radius: footPadRadius(limb.thickness) });
     }
 
     for (const joint of creature.joints) {
@@ -330,6 +356,7 @@ export class Simulation {
     const limit = muscle.strength * fade;
     muscle.motor.setMotorMaxForce(limit);
     muscle.force = clamp(wanted, -limit, limit);
+    this.energy += Math.abs(muscle.force * speed) * this.stepSeconds;
   }
 
   /** Stops two joined limbs from turning against each other too fast. */
@@ -415,6 +442,49 @@ export class Simulation {
   jointSpeed(index: number): number {
     const { a, b } = this.#joints[index]!;
     return this.#state[b.body + SPIN]! - this.#state[a.body + SPIN]!;
+  }
+
+  /** How far a limb has turned from the drawn pose, in radians. */
+  limbAngle(index: number): number {
+    return this.#state[index * STRIDE + ANGLE]!;
+  }
+
+  /** Position and speed of one limb's centre of mass. */
+  limbMotion(index: number): { x: number; y: number; vx: number; vy: number } {
+    const s = this.#state;
+    const o = index * STRIDE;
+    return { x: s[o + X]!, y: s[o + Y]!, vx: s[o + VX]!, vy: s[o + VY]! };
+  }
+
+  /** True while a foot pad rests on the ground. */
+  padTouches(index: number): boolean {
+    const pad = this.#pads[index]!;
+    return this.#touches(pad.at, pad.radius);
+  }
+
+  /** True while the head touches the ground. Creatures without a head never do. */
+  headTouches(): boolean {
+    if (this.#head < 0) return false;
+    const { from, to } = this.#ends[this.#head]!;
+    const radius = this.creature.limbs[this.#head]!.thickness / 2;
+    return this.#touches(from, radius) || this.#touches(to, radius);
+  }
+
+  #touches(p: Anchor, radius: number): boolean {
+    const x = this.#worldX(p);
+    const y = this.#worldY(p);
+    return y - radius - groundHeight(this.terrain, x) < TOUCH_MARGIN;
+  }
+
+  /** Position of the creature's front, which is what crosses the finish line. */
+  front(): number {
+    let front = -Infinity;
+    for (let i = 0; i < this.#ends.length; i++) {
+      const { from, to } = this.#ends[i]!;
+      const x = Math.max(this.#worldX(from), this.#worldX(to)) + this.creature.limbs[i]!.thickness / 2;
+      if (x > front) front = x;
+    }
+    return front;
   }
 
   /** Centre of mass of the whole creature. */
@@ -510,6 +580,34 @@ function muscleReach(creature: Creature, muscle: Muscle): Reach {
     if (angle > min && angle < max) lengths.push(lengthAt(angle));
   }
   return { min: Math.min(...lengths), max: Math.max(...lengths) };
+}
+
+/** Solid ground: one block under each stretch between two corners. */
+function groundShape(terrain: Terrain): ColliderDesc {
+  const { x, y } = terrain;
+  if (x.length < 2) return RAPIER.ColliderDesc.halfspace({ x: 0, y: 1 });
+  const bottom = Math.min(...y) - GROUND_DEPTH;
+  const blocks: Shape[] = [];
+  const places: { x: number; y: number }[] = [];
+  for (let i = 0; i + 1 < x.length; i++) {
+    const width = x[i + 1]! - x[i]!;
+    if (width <= 0) continue; // A wall. The blocks on both sides already make it.
+    blocks.push(new RAPIER.ConvexPolygon(new Float32Array([
+      0, bottom, width, bottom, width, y[i + 1]!, 0, y[i]!,
+    ]), true));
+    places.push({ x: x[i]!, y: 0 });
+  }
+  return RAPIER.ColliderDesc.compound(
+    blocks, places, places.map(() => 0), RAPIER.CompoundFlags.FIX_INTERNAL_EDGES,
+  );
+}
+
+function frontPoint(creature: Creature): number {
+  let front = -Infinity;
+  for (const limb of creature.limbs) {
+    front = Math.max(front, Math.max(limb.from[0], limb.to[0]) + limb.thickness / 2);
+  }
+  return front;
 }
 
 function lowestPoint(creature: Creature): number {

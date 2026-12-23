@@ -63,6 +63,15 @@ export function atan2(y: number, x: number): number {
   return y < 0 ? -a : a;
 }
 
+/** Squashes any number into -1..1. A close match for tanh, built from + * / only. */
+export function squash(x: number): number {
+  if (x > 4.9) return 1;
+  if (x < -4.9) return -1;
+  const s = x * x;
+  const y = (x * (135135 + s * (17325 + s * (378 + s)))) / (135135 + s * (62370 + s * (3150 + s * 28)));
+  return y > 1 ? 1 : y < -1 ? -1 : y;
+}
+
 export function length(x: number, y: number): number {
   return Math.sqrt(x * x + y * y);
 }

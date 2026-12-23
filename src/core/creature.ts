@@ -51,6 +51,8 @@ export interface Creature {
   joints: Joint[];
   muscles: Muscle[];
   footPads: FootPad[];
+  /** Id of the limb that must not hit the ground, if it has one. */
+  head?: string;
 }
 
 export type ParseResult =
@@ -90,6 +92,15 @@ export function totalStrength(creature: Creature): number {
 export function muscleRestLength(muscle: Muscle): number {
   return length(muscle.bAt[0] - muscle.aAt[0], muscle.bAt[1] - muscle.aAt[1]);
 }
+
+/**
+ * Bodies are kept on a grid of whole centimetres and degrees, so that a short
+ * creature code can hold them exactly and a shared body is never rounded.
+ */
+export const snapLength = (metres: number): number => Math.round(metres * 100) / 100;
+export const snapStrength = (newtons: number): number => Math.floor(newtons / 10 + 1e-9) * 10;
+const snapWeight = (kg: number): number => Math.round(kg * 10) / 10;
+export const snapPoint = (p: Point): Point => [snapLength(p[0]) + 0, snapLength(p[1]) + 0];
 
 /** Distance from a point to the centre line of a limb. */
 function distanceToLimb(limb: Limb, p: Point): number {
@@ -148,7 +159,9 @@ export function parseCreature(data: unknown): ParseResult {
       errors.push(`${where} needs an id, a "from" point, a "to" point and a thickness.`);
       continue;
     }
-    const limb: Limb = { id: raw.id, from: [...raw.from], to: [...raw.to], thickness: raw.thickness };
+    const limb: Limb = {
+      id: raw.id, from: snapPoint(raw.from), to: snapPoint(raw.to), thickness: snapLength(raw.thickness),
+    };
     if (limbs.has(limb.id)) errors.push(`Two limbs are both called "${limb.id}".`);
     limbs.set(limb.id, limb);
 
@@ -166,7 +179,7 @@ export function parseCreature(data: unknown): ParseResult {
       if (!isNumber(raw.weight) || raw.weight < lo || raw.weight > hi) {
         errors.push(`Limb "${limb.id}" must weigh ${lo.toFixed(1)} to ${hi.toFixed(1)} kg for its size.`);
       } else {
-        limb.weight = raw.weight;
+        limb.weight = snapWeight(raw.weight);
       }
     }
   }
@@ -194,7 +207,7 @@ export function parseCreature(data: unknown): ParseResult {
       errors.push(`${where} needs limbs "a" and "b", an "at" point, and "min" and "max" angles.`);
       continue;
     }
-    const joint: Joint = { a: raw.a, b: raw.b, at: [...raw.at], min: raw.min, max: raw.max };
+    const joint: Joint = { a: raw.a, b: raw.b, at: snapPoint(raw.at), min: Math.round(raw.min), max: Math.round(raw.max) };
     joints.push(joint);
     const ends = pair(where, joint.a, joint.b);
     if (!ends) continue;
@@ -223,7 +236,8 @@ export function parseCreature(data: unknown): ParseResult {
       continue;
     }
     const muscle: Muscle = {
-      id: raw.id, a: raw.a, aAt: [...raw.aAt], b: raw.b, bAt: [...raw.bAt], strength: raw.strength,
+      id: raw.id, a: raw.a, aAt: snapPoint(raw.aAt), b: raw.b, bAt: snapPoint(raw.bAt),
+      strength: snapStrength(raw.strength),
     };
     muscles.push(muscle);
     if (muscleIds.has(muscle.id)) errors.push(`Two muscles are both called "${muscle.id}".`);
@@ -255,11 +269,16 @@ export function parseCreature(data: unknown): ParseResult {
     footPads.push({ limb: raw.limb, end: raw.end });
   }
 
+  if (data.head !== undefined && (!isText(data.head) || !limbs.has(data.head))) {
+    errors.push('The "head" must be the id of one of the limbs.');
+  }
+
   if (errors.length > 0) return fail();
 
   const creature: Creature = {
     format: 1, name: data.name as string, limbs: [...limbs.values()], joints, muscles, footPads,
   };
+  if (data.head !== undefined) creature.head = data.head as string;
 
   const loose = looseLimbs(creature);
   if (loose.length > 0) {

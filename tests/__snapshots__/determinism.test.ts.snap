@@ -2,8 +2,8 @@
 
 exports[`results match the recorded ones 1`] = `
 {
-  "Biped": "31808980",
-  "Dog": "b7767347",
-  "Worm": "64afa221",
+  "Biped": "55ef18d3",
+  "Dog": "75928caf",
+  "Worm": "d27d1aa8",
 }
 `;

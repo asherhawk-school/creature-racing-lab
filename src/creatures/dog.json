@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "Dog",
+  "head": "head",
   "limbs": [
     { "id": "far back thigh", "from": [-0.42, 0.62], "to": [-0.34, 0.36], "thickness": 0.1 },
     { "id": "far back shin", "from": [-0.34, 0.36], "to": [-0.42, 0.06], "thickness": 0.07 },
