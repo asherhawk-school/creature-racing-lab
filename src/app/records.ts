@@ -47,7 +47,7 @@ class RecordBook {
       const result = summary.results[i]!;
       const place = summary.order.indexOf(i) + 1;
       // Beating nobody is not a win.
-      if (racers.length > 1 && result.time !== null) {
+      if (racers.length > 1) {
         if (place === 1) data.wins++;
         if (place <= 3) data.podiums++;
       }
