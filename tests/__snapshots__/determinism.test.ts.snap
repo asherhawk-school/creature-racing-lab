@@ -1,5 +1,15 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`every official course still has the same ground 1`] = `
+[
+  "flat 8c6a9878 8c6a9878 34a9f04c",
+  "hills 452c0fe3 898feafa 12e5bb1e",
+  "stairs 4b114951 713ec175 638f04dd",
+  "ice 37041693 fb1814a7 8295a747",
+  "hurdles 4f0742d9 89bc4299 b45479d9",
+]
+`;
+
 exports[`results match the recorded ones 1`] = `
 {
   "Biped": "e8e3bd10",

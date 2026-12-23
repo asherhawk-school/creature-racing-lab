@@ -6,8 +6,8 @@
 export const CONFIG = {
   physics: {
     /**
-     * Raise this whenever a change alters how creatures move (the recorded codes
-     * in the tests change). Creature codes carry it, so that two friends know
+     * Raise this whenever a change alters how creatures move or the ground of a
+     * course (the recorded codes in the tests change). Creature codes carry it, so that two friends know
      * whether their races can match.
      */
     version: 1,
@@ -98,7 +98,7 @@ export const CONFIG = {
     /** Distance between ground corners on hills and bumps. */
     spacing: 0.5,
     /** Sizes at full difficulty, in metres. A normal race uses 70% of these. */
-    hillHeight: 0.6,
+    hillHeight: 0.85,
     stairRise: 0.17,
     stairRun: 0.5,
     hurdleHeight: 0.28,

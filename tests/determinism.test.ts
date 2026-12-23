@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { CREATURES } from '../src/creatures/index.ts';
+import { COURSE_IDS, LEVELS, buildTrack, raceTrack } from '../src/core/courses.ts';
+import type { CourseId, Level } from '../src/core/courses.ts';
 import { RandomMuscles, stepsPerDecision } from '../src/core/randomMuscles.ts';
 import { Simulation, initPhysics } from '../src/core/simulation.ts';
 import { shake } from './helpers.ts';
@@ -59,4 +61,16 @@ test('core code avoids math that differs between browsers', () => {
     if (/\*\*/.test(code)) unsafe.push(`${file}: **`);
   }
   expect(unsafe).toEqual([]);
+});
+
+test('every official course still has the same ground', () => {
+  const print = (course: CourseId, level: Level) => {
+    const { x, y, friction } = buildTrack(raceTrack(course, level));
+    // Exact bits, not rounded text.
+    const bytes = new Uint8Array(Float64Array.from([...x, ...y, friction ?? -1]).buffer);
+    let hash = 0x811c9dc5;
+    for (const b of bytes) hash = Math.imul(hash ^ b, 0x01000193);
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  };
+  expect(COURSE_IDS.map((course) => `${course} ${LEVELS.map((level) => print(course, level)).join(' ')}`)).toMatchSnapshot();
 });
