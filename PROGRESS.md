@@ -37,7 +37,7 @@ Stage 2: the brain, the evolution strategy, workers, and a basic training screen
 - **Muscle power budget:** the sum of all muscle strengths. Every muscle has the same top speed, so this is also the total power.
 
 ## Known bugs and limits
-- With 300 random legal bodies shaken for 20 seconds each, none broke, but one (seed 63) opened a joint by 44 mm. The limit is 50 mm. If good creatures get failed for this in stage 2, raise `solverIterations`.
+- 300 random legal bodies were shaken for 20 seconds each and none broke. The widest joint gap was 28 mm (seed 26), against a limit of 50 mm. If good creatures ever get failed for this, raise `solverIterations`.
 - The rule about never aiming past a stop only covers a muscle whose two limbs share a joint. A muscle that skips over a limb can still strain against a stop.
 - Joints can pass their stop by up to about 14 degrees for an instant when a limb slams into it.
 - The recorded results in `tests/__snapshots__/` change whenever the physics or a built-in creature changes. Check that the change was meant, then run `npx vitest run --project quick -u`.
