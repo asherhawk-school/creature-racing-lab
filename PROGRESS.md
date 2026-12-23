@@ -1,43 +1,90 @@
 # Progress
 
+All eight stages are built. Numbers were measured on an Apple M1 with 8 cores that was busy with other work.
+
 ## Done
 
 ### Stage 1: Physics and body
-| "Done when" | Result | Test |
+| "Done when" | Result | Check |
 |---|---|---|
 | Stays in one piece for 10 minutes of random muscles | Passes for the dog, biped, worm, and the largest legal creature, in two styles of shaking | `tests/endurance/` |
-| Same inputs, same final position | Identical bit for bit, also in Chrome and in Safari's JavaScript engine | `tests/determinism.test.ts` |
-| At least 50x real time on one core | 126x to 183x on an Apple M1 that was busy with other work | `tests/speed.test.ts` |
+| Same inputs, same final position | Identical bit for bit in Chrome's and Safari's JavaScript engines | `tests/determinism.test.ts` |
+| At least 50x real time on one core | 53x (dog) to 146x (worm), and 61x for the largest legal creature, while other programs used most of the CPU. 83x to 251x when it was less busy | `tests/speed.test.ts` |
 
-- Creature files are JSON. See `src/creatures/dog.json` for an example and `src/core/creature.ts` for the rules.
-- The screen has a slider per muscle, random muscles, and loading a file by button or by dropping it on the page.
+### Stage 2: Learning
+| "Done when" | Result | Check |
+|---|---|---|
+| The dog travels at least 20 m in 10 s | 28.6 m after 120 generations | `scripts/trainStarter.ts` |
+| Three seeds all learn to move | 28.6, 24.5 and 30.2 m with seeds 1, 2 and 3 | same |
+| Training time recorded | In the game: 54 generations and 14.0 m in 1 min 52 s, using all cores. In the background with 2 workers on a very busy computer: 120 generations in 24 to 30 minutes | same |
 
-## Next
-Stage 2: the brain, the evolution strategy, workers, and a basic training screen.
+### Stage 3: Creature editor
+| "Done when" | Result |
+|---|---|
+| A friend can build and start training in under 3 minutes | 24 s from an empty page, but driven by Claude. **No friend has tried it yet** |
 
-- The creature format has no way to mark the head yet. Stage 2 needs one to stop an attempt when the head hits the ground.
-- The simulation does not report which feet touch the ground yet. The brain needs it.
-- Run the physics at half the step size to catch cheaters: pass `stepsPerSecond: 240` to `Simulation`.
+### Stage 4: Watching it learn
+| "Done when" | Result |
+|---|---|
+| You can see it go from flopping to running | Live view, then-and-now replay (generation 1, 10, 50, now), score graph, family tree, brain view |
+| Closing the tab loses at most one generation | Reloaded during generation 21. It came back at 20, with nothing else lost |
+
+### Stage 5: Courses
+| "Done when" | Result | Check |
+|---|---|---|
+| One starter can finish every course | @FINISH | `scripts/pickRivals.ts` |
+| The best creature differs on at least three | @BEST | same |
+
+### Stage 6: Racing
+| "Done when" | Result | Check |
+|---|---|---|
+| 8 creatures race at 60 fps | A frame takes 6 ms of work (9 ms for the slowest 5%). 60 fps allows 16.7 ms | measured in the browser |
+| Replaying a race gives the same result | Identical bit for bit with 8 creatures | `tests/race.test.ts` |
+
+### Stage 7: Tournaments and sharing
+| "Done when" | Result | Check |
+|---|---|---|
+| A code races identically on another computer | The same codes raced identically in Chrome's engine, in Safari's engine, and in the Intel version of Safari's engine (emulated). **Not yet tried on a second computer** | `tests/code.test.ts` |
+| Random or edited codes never crash the game | 40,000 bad codes, including ones with a repaired checksum | `tests/code.test.ts` |
+
+Codes are 693 to 1,245 characters for the six starters.
+
+### Stage 8: Polish
+| "Done when" | Result |
+|---|---|
+| From opening the page to the first race in 10 minutes | 18 s with the tour, but driven by Claude. **No new player has tried it yet** |
 
 ## Commands
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the game on http://localhost:5190 |
 | `npm test` | Every test. Takes a few minutes, because of the 10-minute runs |
-| `npm run test:quick` | Everything except the long runs and the speed test, about 10 seconds |
+| `npm run test:quick` | Everything except the long runs and the speed test |
 | `npm run bench` | Prints how fast the physics runs |
+| `node scripts/trainStarter.ts Dog 4 120` | Trains a starter on every course with 4 workers. Results go to `runs/` |
+| `node scripts/pickRivals.ts 4 10 --write` | Races the saved brains and writes the rivals to `src/creatures/trained.json` |
+
+## Where things are
+| Folder | What is in it |
+|---|---|
+| `src/core/` | Physics, brains, courses, races, codes, cup rules. No graphics and no `Math.sin` |
+| `src/learn/` | The evolution strategy, the trainer, and the worker pool |
+| `src/ui/` | Drawing, charts, sounds, page parts |
+| `src/app/` | Screens, saves, background training, rivals, commentary, the tour |
+| `src/core/config.ts` | Every tuning number |
 
 ## Decisions
 - **Physics package:** `@dimforge/rapier2d-deterministic-compat`. It is the same engine as in the plan, with the WebAssembly packed inside the script, so it also loads in tests and workers without extra setup.
 - **No `Math.sin` and friends in `src/core/`:** browsers may round them differently, which would make shared races drift apart. Use `dmath.ts`. A test checks this.
 - **Muscles run inside Rapier's solver** as motors with a force limit. A first version pushed the limbs from outside, and muscle strength then depended on the order of the muscles.
-- **Muscles never aim past a joint's stop.** Otherwise a strong muscle strains against the stop and bends a light limb far past it (43 degrees on the biped's ankle).
-- **4 solver passes, 120 steps per second.** 6 passes roughly halve the joint gaps but cost speed.
+- **Joints are created after muscles**, with 4 cheap inner passes per solver pass. The solver works in order, so joints get the last word. Before this, strong muscles bent the crab's leg 60 degrees past its stop.
+- **Muscles never aim past a joint's stop.** Otherwise a strong muscle strains against the stop.
+- **Bodies snap to whole centimetres**, so a creature code holds them exactly.
+- **Brains are one byte per number everywhere**, in training as well as in races. What you train is exactly what your friend gets.
 - **Limbs of one creature pass through each other**, so left and right legs can overlap in side view.
 - **Muscle power budget:** the sum of all muscle strengths. Every muscle has the same top speed, so this is also the total power.
+- **Physics version:** raise `CONFIG.physics.version` whenever a change alters how creatures move. Codes carry it, and the game warns about codes from another version.
 
 ## Known bugs and limits
-- 300 random legal bodies were shaken for 20 seconds each and none broke. The widest joint gap was 28 mm (seed 26), against a limit of 50 mm. If good creatures ever get failed for this, raise `solverIterations`.
-- The rule about never aiming past a stop only covers a muscle whose two limbs share a joint. A muscle that skips over a limb can still strain against a stop.
-- Joints can pass their stop by up to about 14 degrees for an instant when a limb slams into it.
-- The recorded results in `tests/__snapshots__/` change whenever the physics or a built-in creature changes. Check that the change was meant, then run `npx vitest run --project quick -u`.
+- A limb that slams into its stop can pass it by about 7 degrees for an instant.
+- The recorded results in `tests/__snapshots__/` change whenever the physics or a starter changes. Check that the change was meant, raise the physics version, retrain the rivals, then run `npx vitest run --project quick -u`.
